@@ -24,7 +24,7 @@ export function MeetingLayout({
   const isDockVisible = controlsVisible;
 
   return (
-    <main className={`fixed inset-0 flex flex-col bg-[#121417] text-white overflow-hidden select-none transition-colors duration-300 ${!controlsVisible ? 'cursor-none' : ''}`}>
+    <main className={`fixed inset-0 flex flex-col bg-[#202124] text-white overflow-hidden select-none transition-colors duration-300 ${!controlsVisible ? 'cursor-none' : ''}`}>
 
       {/* ── Topbar ── z-40 */}
       {topbar && (
@@ -35,17 +35,17 @@ export function MeetingLayout({
         </div>
       )}
 
-      {/* ── Main video area — always full viewport, padding transitions smoothly ── */}
-      <div className={`flex-1 relative min-h-0 transition-all duration-300 ease-in-out ${!fullBleed && isTopVisible ? 'pt-14' : 'pt-0'}`}>
+      {/* ── Main video area — zero padding full bleed video stage ── */}
+      <div className="flex-1 relative min-h-0 w-full h-full">
         <div className="w-full h-full min-h-0 relative">
           {children}
         </div>
       </div>
 
-      {/* ── Dock ── z-40, floats over video */}
+      {/* ── Dock ── z-40, Google Meet bottom bar sits flush at bottom edge ── */}
       {dock && (
         <div className={`absolute bottom-0 left-0 right-0 z-40 transition-all duration-300 ease-in-out ${
-          isDockVisible ? 'translate-y-0 opacity-100 pointer-events-auto pb-3 sm:pb-4' : 'translate-y-full opacity-0 pointer-events-none pb-0'
+          isDockVisible ? 'translate-y-0 opacity-100 pointer-events-auto' : 'translate-y-full opacity-0 pointer-events-none'
         }`}>
           <div className="pointer-events-auto w-full">
             {dock}

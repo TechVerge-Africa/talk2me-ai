@@ -24,7 +24,7 @@ export function ParticipantVideo({
   className, 
   mirrored, 
   raised, 
-  reactions,
+  reactions, 
   isMain = false,
   trackRef: externalTrackRef,
   hideBadge = false,
@@ -33,53 +33,90 @@ export function ParticipantVideo({
   const internalTracks = useTracks(externalTrackRef ? [] : [source]);
   const trackRef = externalTrackRef ?? internalTracks.find(t => t.participant.identity === participant.identity);
 
-  const initials = participant.identity.slice(0, 2).toUpperCase();
+  const displayName = participant.name || participant.identity;
+  const initials = displayName.slice(0, 2).toUpperCase();
   const isSpeaking = participant.isSpeaking;
   const isMicEnabled = participant.isMicrophoneEnabled;
+  const isLocal = participant instanceof LocalParticipant;
+
+  // Try parsing metadata for custom avatar URL if present
+  let avatarUrl: string | null = null;
+  try {
+    if (participant.metadata) {
+      const parsed = JSON.parse(participant.metadata);
+      if (parsed.avatar_url) avatarUrl = parsed.avatar_url;
+    }
+  } catch {}
+
+  const hasVideo = trackRef && isTrackReference(trackRef) && trackRef.publication?.isSubscribed !== false && !trackRef.publication?.isMuted;
+
+  // Deterministic Google Meet warm/cool palette based on participant identity
+  const meetBgColors = [
+    '#5c442c', // warm chestnut (Abdul Latif Sulley)
+    '#6b5329', // golden amber (IS-HAQ)
+    '#1f3a5f', // slate navy (Adejoh Kelvin)
+    '#5a2e22', // deep terracotta (ninsau fatawu)
+    '#2d4a3e', // forest spruce
+    '#4a3250', // deep plum
+  ];
+  let charCodeSum = 0;
+  for (let i = 0; i < (participant.identity || '').length; i++) {
+    charCodeSum += (participant.identity || '').charCodeAt(i);
+  }
+  const tileBgColor = meetBgColors[charCodeSum % meetBgColors.length];
 
   return (
     <div 
-      className={`relative overflow-hidden bg-[#181a20] transition-all duration-300 ${className ?? ''} ${
-        isMain 
-          ? 'rounded-none' 
-          : `rounded-2xl ${
-              isSpeaking 
-                ? 'ring-2 ring-blue-500 shadow-[0_0_20px_rgba(59,130,246,0.25)]' 
-                : 'ring-1 ring-white/5'
-            }`
+      className={`relative overflow-hidden bg-[#202124] transition-all duration-300 rounded-2xl sm:rounded-3xl flex items-center justify-center ${className ?? ''} ${
+        isSpeaking 
+          ? 'ring-2 ring-blue-500 shadow-[0_0_24px_rgba(59,130,246,0.3)]' 
+          : ''
       }`}
     >
-      {trackRef && isTrackReference(trackRef) && trackRef.publication?.isSubscribed !== false ? (
+      {hasVideo ? (
         <LiveKitVideoTrack
           trackRef={trackRef}
           className={`w-full h-full object-cover ${mirrored ? 'scale-x-[-1]' : ''}`}
         />
       ) : (
-        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#1a1c22] to-[#252830]">
-          <div className="size-14 rounded-2xl bg-gradient-to-tr from-[#3b82f6] to-[#06b6d4] grid place-items-center text-white text-base font-black shadow-md border border-white/10">
-            {initials}
+        /* Google Meet signature centered circular avatar against camera-off background */
+        <div 
+          className="w-full h-full flex items-center justify-center relative transition-colors duration-300"
+          style={{ backgroundColor: tileBgColor }}
+        >
+          <div className="relative">
+            {isSpeaking && (
+              <span className="absolute -inset-2.5 sm:-inset-3.5 rounded-full bg-white/20 animate-ping pointer-events-none" />
+            )}
+            <div 
+              className={`size-20 sm:size-24 md:size-28 rounded-full overflow-hidden shadow-xl border border-white/10 flex items-center justify-center bg-[#3c4043] text-white transition-transform ${
+                isSpeaking ? 'ring-4 ring-white/50 scale-105' : ''
+              }`}
+            >
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-2xl sm:text-3xl font-medium tracking-wide">
+                  {initials}
+                </span>
+              )}
+            </div>
           </div>
         </div>
       )}
 
-      {/* Mic status indicator on bottom-left (only for thumbnails) */}
-      {!isMain && (
-        <div className="absolute bottom-2.5 left-2.5 z-30">
-          <div className={`p-1.5 rounded-full border border-white/5 flex items-center justify-center shadow-lg ${
-            isMicEnabled 
-              ? 'bg-[#2d3139]/90 text-white' 
-              : 'bg-[#ea4335] text-white shadow-[0_0_10px_rgba(234,67,53,0.3)]'
-          }`}>
-            {isMicEnabled ? <Mic className="size-3" /> : <MicOff className="size-3" />}
-          </div>
+      {/* Top-Right Mute Status Badge (Matches Google Meet Screenshot) */}
+      {!isMicEnabled && (
+        <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 size-7 sm:size-8 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white/90 shadow-md">
+          <MicOff className="size-3.5 text-white/80" />
         </div>
       )}
 
-      {/* Raised hand indicator */}
+      {/* Raised hand indicator — top-left */}
       {raised && (
-        <div className="absolute top-2.5 left-2.5 flex items-center gap-1 px-2 py-1 bg-amber-400/90 rounded-lg text-amber-950 text-[10px] font-bold backdrop-blur-sm shadow-md">
+        <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-30 flex items-center gap-1 px-2.5 py-1 bg-amber-400 text-amber-950 rounded-full text-xs font-bold shadow-lg backdrop-blur-sm animate-bounce">
           <span>✋</span>
-          <span>RAISED</span>
+          <span>Raised</span>
         </div>
       )}
 
@@ -87,21 +124,17 @@ export function ParticipantVideo({
       {reactions && reactions.length > 0 && (
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-30">
           {reactions.slice(-1).map(r => (
-            <div key={r.id} className="text-4xl animate-pop drop-shadow-lg">{r.emoji}</div>
+            <div key={r.id} className="text-5xl animate-pop drop-shadow-xl">{r.emoji}</div>
           ))}
         </div>
       )}
 
-      {/* Name badge */}
+      {/* Google Meet signature Bottom-Left Plain Name Badge */}
       {!hideBadge && (
-        <div 
-          className={`absolute z-30 bg-[#2d3139]/70 backdrop-blur-md text-white font-semibold border border-white/5 shadow-md truncate ${
-            isMain 
-              ? 'top-4 right-4 px-3 py-1.5 rounded-full text-[11px] font-bold tracking-wide' 
-              : 'bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg text-[9px]'
-          }`}
-        >
-          {participant.identity}{participant instanceof LocalParticipant ? ' (You)' : ''}
+        <div className="absolute bottom-4 left-4 sm:bottom-5 sm:left-6 z-30 flex items-center gap-2 select-none pointer-events-none">
+          <span className="text-white text-xs sm:text-sm font-medium tracking-wide drop-shadow-md truncate max-w-[200px] sm:max-w-[320px]">
+            {displayName}{isLocal ? ' (You)' : ''}
+          </span>
         </div>
       )}
     </div>

@@ -5,8 +5,8 @@ import {
   Mic, MicOff, Video, VideoOff, Type,
   Smile, PhoneOff, Hand, Ear, EarOff,
   MonitorUp, Users, MessageSquare,
-  Copy, Check, MoreHorizontal, X, Shield, ShieldOff,
-  Lock, Globe
+  Copy, Check, MoreHorizontal, MoreVertical, X, Shield, ShieldOff,
+  Lock, Globe, Info, Sparkles, Shapes
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -97,47 +97,46 @@ export function ControlDock({
     setLeaveModalOpen(true);
   };
 
-  // Shared button style helpers
-  const baseBtn = "size-10 md:size-12 rounded-full flex items-center justify-center transition-all duration-200 active:scale-95 touch-manipulation border border-white/5 flex-shrink-0";
-  const idleBtn = `${baseBtn} bg-[#2d3139]/90 text-white hover:bg-[#3d434f]`;
-  const activeBtn = (color: string) => `${baseBtn} ${color} text-white`;
-  const offBtn = `${baseBtn} bg-[#ea4335] text-white hover:bg-[#ea4335]/90 shadow-[0_0_15px_rgba(234,67,53,0.3)]`;
+  const [currentTime, setCurrentTime] = useState("");
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      setCurrentTime(now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 10000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Google Meet signature circular button styling
+  const meetCircleBtn = "size-10 md:size-11 rounded-full flex items-center justify-center transition-all duration-200 active:scale-95 touch-manipulation flex-shrink-0";
+  const meetIdleBtn = `${meetCircleBtn} bg-[#3c4043] text-white hover:bg-[#4a4e52] shadow-sm`;
+  const meetActiveBtn = (color: string) => `${meetCircleBtn} ${color} shadow-sm`;
+  const meetOffBtn = `${meetCircleBtn} bg-[#ea4335] text-white hover:bg-[#d93025] shadow-[0_0_12px_rgba(234,67,53,0.35)]`;
 
   return (
     <div className="w-full pointer-events-auto">
       {/* ══ MOBILE layout (< md) ══════════════════════════════════════════════ */}
-      <div className="flex flex-col gap-2 md:hidden w-full max-w-md mx-auto px-2">
-        <div className="flex items-center justify-between gap-1.5 bg-[#1f2228]/95 backdrop-blur-md p-2 rounded-full border border-white/10 shadow-2xl">
+      <div className="flex flex-col gap-2 md:hidden w-full max-w-sm mx-auto px-2 pb-2">
+        <div className="flex items-center justify-center gap-2.5 bg-black/50 backdrop-blur-md p-2 rounded-full border border-white/10 shadow-2xl">
           {/* Mic */}
-          <button onClick={onToggleMic} title={micOn ? "Mute" : "Unmute"} aria-label={micOn ? "Mute Microphone" : "Unmute Microphone"} className={micOn ? idleBtn : offBtn}>
+          <button onClick={onToggleMic} title={micOn ? "Mute" : "Unmute"} aria-label={micOn ? "Mute Microphone" : "Unmute Microphone"} className={micOn ? meetIdleBtn : meetOffBtn}>
             {micOn ? <Mic className="size-4" /> : <MicOff className="size-4" />}
           </button>
 
           {/* Cam */}
-          <button onClick={onToggleCam} title={camOn ? "Stop video" : "Start video"} aria-label={camOn ? "Disable Camera" : "Enable Camera"} className={camOn ? idleBtn : offBtn}>
+          <button onClick={onToggleCam} title={camOn ? "Stop video" : "Start video"} aria-label={camOn ? "Disable Camera" : "Enable Camera"} className={camOn ? meetIdleBtn : meetOffBtn}>
             {camOn ? <Video className="size-4" /> : <VideoOff className="size-4" />}
           </button>
 
-          {/* Chat */}
-          {onToggleChat && (
-            <button onClick={onToggleChat} title="Chat" aria-label="Toggle Chat" className={`${idleBtn} relative`}>
-              <MessageSquare className="size-4" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#ea4335] text-white text-[9px] font-bold flex items-center justify-center border border-[#1f2228]">
-                  {unreadCount}
-                </span>
-              )}
-            </button>
-          )}
-
-          {/* Captions */}
+          {/* Raise Hand */}
           <button
-            onClick={onToggleCaptions ?? onCaptionSize}
-            title={captionsOn ? "Hide Live Captions (CC)" : "Show Live Captions (CC)"}
-            aria-label={captionsOn ? "Hide Live Captions (CC)" : "Show Live Captions (CC)"}
-            className={captionsOn ? activeBtn("bg-[#2563eb] hover:bg-[#1d4ed8]") : idleBtn}
+            onClick={onToggleTranscript}
+            title={transcriptOn ? "Lower Hand" : "Raise Hand"}
+            aria-label={transcriptOn ? "Lower Hand" : "Raise Hand"}
+            className={transcriptOn ? meetActiveBtn("bg-[#fdd663] text-[#202124]") : meetIdleBtn}
           >
-            <Type className="size-4" />
+            <Hand className="size-4" />
           </button>
 
           {/* More options */}
@@ -146,13 +145,20 @@ export function ControlDock({
             title="More Options"
             aria-label="Open More Options Menu"
             aria-expanded={moreMenuOpen}
-            className={moreMenuOpen ? activeBtn("bg-[#3d434f]") : idleBtn}
+            className={moreMenuOpen ? meetActiveBtn("bg-[#5f6368]") : meetIdleBtn}
           >
-            <MoreHorizontal className="size-4" />
+            <MoreVertical className="size-4" />
           </button>
 
-          {/* Leave */}
-          <LeaveMeetingButton onClick={handleLeave} compact />
+          {/* End Call / Leave */}
+          <button
+            onClick={handleLeave}
+            title="Leave call"
+            aria-label="Leave call"
+            className="h-10 px-4 rounded-full bg-[#ea4335] text-white flex items-center justify-center shadow-md active:scale-95 cursor-pointer"
+          >
+            <PhoneOff className="size-4" />
+          </button>
         </div>
       </div>
 
@@ -364,78 +370,182 @@ export function ControlDock({
         )}
       </AnimatePresence>
 
-      {/* ══ DESKTOP layout (≥ md) ════════════════════════════════════════════ */}
-      <div className="hidden md:flex items-center justify-center relative py-2 px-2">
-        {/* Center: all controls */}
-        <div className="flex items-center gap-2.5 bg-[#1f2228]/90 backdrop-blur-md p-2 rounded-full border border-white/5 shadow-xl overflow-x-auto no-scrollbar">
-          <button onClick={onToggleMic} title={micOn ? "Mute Microphone" : "Unmute Microphone"}
+      {/* ══ DESKTOP layout (≥ md) ══ Google Meet 3-Zone Bottom Bar */}
+      <div className="hidden md:flex items-center justify-between w-full px-6 py-4 bg-gradient-to-t from-black/80 via-black/40 to-transparent select-none z-40">
+        {/* Left Zone: Meeting Time | Room Code | Security Badge */}
+        <div className="flex items-center gap-3 min-w-[200px]">
+          <span className="text-sm font-medium text-white/90 tracking-wide">
+            {currentTime || 'Talk2Me'}
+          </span>
+          <span className="text-white/20">|</span>
+          <button
+            onClick={handleCopyCode}
+            className="group flex items-center gap-1.5 text-sm font-medium text-white/80 hover:text-white transition-colors cursor-pointer"
+            title="Click to copy meeting code"
+          >
+            <span>{code}</span>
+            {copied ? (
+              <Check className="size-3.5 text-emerald-400 animate-bounce" />
+            ) : (
+              <Copy className="size-3.5 text-white/40 group-hover:text-white transition-colors" />
+            )}
+          </button>
+          {accessLevel && (
+            <span className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/5 text-[10px] font-medium text-white/50 border border-white/5">
+              {accessLevel === 'members_only' ? (
+                <Lock className="size-2.5 text-amber-400" />
+              ) : (
+                <Globe className="size-2.5 text-emerald-400" />
+              )}
+              {accessLevel === 'members_only' ? 'Members' : 'Open'}
+            </span>
+          )}
+        </div>
+
+        {/* Center Zone: Google Meet action buttons + End Call Red Pill */}
+        <div className="flex items-center gap-2 lg:gap-3">
+          {/* Mic */}
+          <button
+            onClick={onToggleMic}
+            title={micOn ? "Turn off microphone" : "Turn on microphone"}
             aria-label={micOn ? "Mute Microphone" : "Unmute Microphone"}
-            className={micOn ? idleBtn : offBtn}>
+            className={micOn ? meetIdleBtn : meetOffBtn}
+          >
             {micOn ? <Mic className="size-5" /> : <MicOff className="size-5" />}
           </button>
-          
-          {micOn && onToggleAiNoise && (
-            <button
-              onClick={onToggleAiNoise}
-              title={aiNoiseOn ? `AI Noise Shield Active (${noiseReductionLevel}% reduced)` : "Enable AI Noise Shield"}
-              aria-label="Toggle AI Noise Shield"
-              className={aiNoiseOn ? activeBtn("bg-gradient-to-r from-emerald-500 to-cyan-500 hover:opacity-95 shadow-lg border border-emerald-400/20 bg-emerald-500") : idleBtn}
-            >
-              {aiNoiseOn ? <Shield className="size-5 text-white animate-pulse" /> : <ShieldOff className="size-5 text-white/50" />}
-            </button>
-          )}
-          <button onClick={onToggleCam} title={camOn ? "Stop Video" : "Start Video"}
+
+          {/* Cam */}
+          <button
+            onClick={onToggleCam}
+            title={camOn ? "Turn off camera" : "Turn on camera"}
             aria-label={camOn ? "Disable Camera" : "Enable Camera"}
-            className={camOn ? idleBtn : offBtn}>
+            className={camOn ? meetIdleBtn : meetOffBtn}
+          >
             {camOn ? <Video className="size-5" /> : <VideoOff className="size-5" />}
           </button>
-          <button onClick={onToggleScreenShare} title={screenShareOn ? "Stop Screen Share" : "Share Screen"}
+
+          {/* Screen Share */}
+          <button
+            onClick={onToggleScreenShare}
+            title={screenShareOn ? "Stop presenting" : "Present now (Share Screen)"}
             aria-label={screenShareOn ? "Stop Screen Share" : "Share Screen"}
-            className={screenShareOn ? activeBtn("bg-[#2563eb] hover:bg-[#1d4ed8]") : idleBtn}>
+            className={screenShareOn ? meetActiveBtn("bg-[#8ab4f8] text-[#202124] hover:bg-[#aecbfa]") : meetIdleBtn}
+          >
             <MonitorUp className="size-5" />
           </button>
-          <button onClick={onToggleCaptions ?? onCaptionSize} title={captionsOn ? "Hide Live Captions (CC)" : "Show Live Captions (CC)"}
-            aria-label={captionsOn ? "Hide Live Captions (CC)" : "Show Live Captions (CC)"}
-            className={captionsOn ? activeBtn("bg-[#2563eb] hover:bg-[#1d4ed8]") : idleBtn}>
-            <Type className="size-5" />
-          </button>
-          <button onClick={onToggleTranscript} title={transcriptOn ? "Lower Hand" : "Raise Hand"}
-            aria-label={transcriptOn ? "Lower Hand" : "Raise Hand"}
-            className={transcriptOn ? activeBtn("bg-amber-500 hover:bg-amber-600") : idleBtn}>
-            <Hand className="size-5" />
-          </button>
-          <button onClick={onEmergency} title="Reactions"
+
+          {/* Reactions */}
+          <button
+            onClick={onEmergency}
+            title="Send a reaction"
             aria-label="Reactions"
-            className={idleBtn}>
+            className={meetIdleBtn}
+          >
             <Smile className="size-5" />
           </button>
-          <button onClick={onToggleParticipants} title="Participants"
-            aria-label="Toggle Participants Panel"
+
+          {/* Captions CC */}
+          <button
+            onClick={onToggleCaptions ?? onCaptionSize}
+            title={captionsOn ? "Turn off captions (CC)" : "Turn on captions (CC)"}
+            aria-label={captionsOn ? "Hide Live Captions" : "Show Live Captions"}
+            className={captionsOn ? meetActiveBtn("bg-[#8ab4f8] text-[#202124] hover:bg-[#aecbfa]") : meetIdleBtn}
+          >
+            <Type className="size-5" />
+          </button>
+
+          {/* Raise Hand */}
+          <button
+            onClick={onToggleTranscript}
+            title={transcriptOn ? "Lower hand" : "Raise hand"}
+            aria-label={transcriptOn ? "Lower Hand" : "Raise Hand"}
+            className={transcriptOn ? meetActiveBtn("bg-[#fdd663] text-[#202124] hover:bg-[#fde293]") : meetIdleBtn}
+          >
+            <Hand className="size-5" />
+          </button>
+
+          {/* End Call — Signature Google Meet Red Pill Button */}
+          <button
+            onClick={handleLeave}
+            title="Leave call"
+            aria-label="Leave call"
+            className="h-10 md:h-11 px-5 md:px-6 rounded-full bg-[#ea4335] hover:bg-[#d93025] text-white flex items-center justify-center transition-all shadow-md active:scale-95 cursor-pointer ml-1"
+          >
+            <PhoneOff className="size-5" />
+          </button>
+        </div>
+
+        {/* Right Zone: Info, People, Chat, Activities, Host Controls */}
+        <div className="flex items-center gap-1.5 lg:gap-2 min-w-[200px] justify-end">
+          {/* Info Button */}
+          <button
+            onClick={handleCopyCode}
+            title="Meeting details (Copy link)"
+            aria-label="Meeting details"
+            className={`size-10 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+              copied ? 'text-emerald-400 bg-white/10' : 'text-white/70 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <Info className="size-5" />
+          </button>
+
+          {/* People / Participants */}
+          <button
+            onClick={onToggleParticipants}
+            title="People"
+            aria-label="People"
             aria-expanded={participantsOpen}
-            className={`${participantsOpen ? activeBtn("bg-[#2563eb] hover:bg-[#1d4ed8]") : idleBtn} relative`}>
+            className={`size-10 rounded-full flex items-center justify-center transition-colors relative cursor-pointer ${
+              participantsOpen ? 'bg-blue-600 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'
+            }`}
+          >
             <Users className="size-5" />
             {!!participantCount && participantCount > 0 && (
-              <span className="absolute -top-1 -right-1 size-4 rounded-full bg-blue-500 text-white text-[9px] font-bold flex items-center justify-center border border-[#1f2228]">
+              <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-blue-500 text-white text-[9px] font-bold flex items-center justify-center border border-[#1e1e1e]">
                 {participantCount}
               </span>
             )}
           </button>
-          <button onClick={onAi} title={chatOpen ? "Close Chat" : "Open Chat"} aria-label="Toggle Chat Panel" aria-pressed={chatOpen} className={`${chatOpen ? activeBtn("bg-blue-600 hover:bg-blue-700") : idleBtn} relative`}>
+
+          {/* Chat with everyone */}
+          <button
+            onClick={onToggleChat ?? onAi}
+            title="Chat with everyone"
+            aria-label="Chat with everyone"
+            aria-pressed={chatOpen}
+            className={`size-10 rounded-full flex items-center justify-center transition-colors relative cursor-pointer ${
+              chatOpen ? 'bg-blue-600 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'
+            }`}
+          >
             <MessageSquare className="size-5" />
             {unreadCount > 0 && !chatOpen && (
-              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#ea4335] text-white text-[9px] font-bold flex items-center justify-center border border-[#1f2228]">
+              <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-[#ea4335] text-white text-[9px] font-bold flex items-center justify-center border border-[#1e1e1e]">
                 {unreadCount}
               </span>
             )}
           </button>
 
+          {/* Activities / Shapes (Matches Google Meet Screenshot 1 & 2) */}
+          <button
+            onClick={onAi}
+            title="Activities and AI Notes"
+            aria-label="Activities and AI Notes"
+            className="size-10 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <Shapes className="size-5" />
+          </button>
 
-
-        </div>
-
-        {/* Right: Leave */}
-        <div className="absolute right-2">
-          <LeaveMeetingButton onClick={handleLeave} />
+          {/* Host Controls */}
+          {isHost && onToggleAccessLevel && (
+            <button
+              onClick={onToggleAccessLevel}
+              title="Host controls"
+              aria-label="Host controls"
+              className="size-10 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              <Shield className="size-5 text-amber-400" />
+            </button>
+          )}
         </div>
       </div>
 
