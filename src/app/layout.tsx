@@ -6,16 +6,16 @@ import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
 export const viewport: Viewport = {
-  themeColor: "#0f172a",
+  themeColor: "#05080F",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
 };
 
 export const metadata: Metadata = {
-  title: "Talk2Me — Sovereign Communication for African Schools, Governments & Organizations",
+  title: "Talk2Me — Intelligent Communication Infrastructure",
   description:
-    "Built for African accents, resilient on low networks, and self-hosted on your own servers for total data sovereignty. Engineered for schools, governments, and organizations.",
+    "We are building intelligent communication infrastructure that adapts to networks, understands people and remembers what matters.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -34,14 +34,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className="h-full antialiased dark"
+      className="h-full antialiased dark motion-safe:scroll-smooth"
       suppressHydrationWarning
     >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
           rel="stylesheet"
         />
         <script
