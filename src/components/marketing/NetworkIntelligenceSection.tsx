@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Pause, Play } from 'lucide-react';
 
 interface AdaptationPhase {
@@ -68,6 +68,8 @@ const PHASES: AdaptationPhase[] = [
   },
 ];
 
+const PHASE_DURATION_MS = 4200;
+
 export function NetworkIntelligenceSection() {
   const prefersReducedMotion = useReducedMotion();
   const [phaseIdx, setPhaseIdx] = useState(0);
@@ -78,7 +80,7 @@ export function NetworkIntelligenceSection() {
 
     const timer = window.setInterval(() => {
       setPhaseIdx((prev) => (prev + 1) % PHASES.length);
-    }, 4000);
+    }, PHASE_DURATION_MS);
 
     return () => window.clearInterval(timer);
   }, [autoPlay, prefersReducedMotion]);
@@ -89,11 +91,23 @@ export function NetworkIntelligenceSection() {
     <section
       id="technology"
       aria-labelledby="network-intelligence-heading"
-      className="relative w-full bg-[#070B14] text-[#F8FAFC] py-28 sm:py-36 lg:py-44 border-t border-white/[0.06] scroll-mt-20"
+      className="relative w-full bg-[#060A13] text-[#F8FAFC] py-28 sm:py-36 lg:py-44 border-t border-white/[0.06] scroll-mt-20 overflow-hidden"
     >
-      <div id="network-intelligence" className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
+      {/* Subtle Ambient Engineering Radial Wash */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[380px] rounded-full bg-[#2563EB]/[0.06] blur-[120px]"
+      />
+
+      <div id="network-intelligence" className="relative max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
         {/* Editorial Header */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end mb-14 sm:mb-18">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end mb-12 sm:mb-16"
+        >
           <div className="lg:col-span-7 space-y-5">
             <p className="text-xs font-mono uppercase tracking-[0.22em] text-[#38BDF8]">
               04 — Network Intelligence
@@ -111,14 +125,14 @@ export function NetworkIntelligenceSection() {
               Connectivity isn&apos;t always stable. Talk2Me is designed to respond to changing network conditions, prioritising what matters and helping conversations recover when connections become unreliable.
             </p>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Minimal Visualization: NETWORK CONDITIONS → DETECT → ADAPT → RECOVER */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 py-4 border-y border-white/[0.08]">
+        {/* Interactive State-Machine Bar: NETWORK CONDITIONS → DETECT → ADAPT → RECOVER */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 p-2 sm:p-2.5 rounded-2xl bg-white/[0.025] border border-white/[0.07]">
           <div
             role="tablist"
             aria-label="Network adaptation stages"
-            className="flex flex-wrap items-center gap-2 sm:gap-3"
+            className="flex flex-wrap items-center gap-1.5 sm:gap-2.5"
           >
             {PHASES.map((phase, idx) => {
               const selected = idx === phaseIdx;
@@ -127,7 +141,7 @@ export function NetworkIntelligenceSection() {
                   {idx > 0 && (
                     <ArrowRight
                       aria-hidden="true"
-                      className="size-3.5 text-white/25 shrink-0"
+                      className="size-3.5 text-white/20 shrink-0 hidden sm:block"
                     />
                   )}
                   <button
@@ -138,13 +152,31 @@ export function NetworkIntelligenceSection() {
                       setPhaseIdx(idx);
                       setAutoPlay(false);
                     }}
-                    className={`px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-mono tracking-[0.14em] uppercase transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B82F6] ${
-                      selected
-                        ? 'bg-[#2563EB]/20 text-[#F8FAFC] border border-[#3B82F6]/60'
-                        : 'text-[#94A3B8] hover:text-[#E2E8F0] border border-transparent'
+                    className={`relative overflow-hidden px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-mono tracking-[0.14em] uppercase transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B82F6] ${
+                      selected ? 'text-[#F8FAFC]' : 'text-[#94A3B8] hover:text-[#E2E8F0]'
                     }`}
                   >
-                    {phase.stepLabel}
+                    {selected && (
+                      <motion.span
+                        layoutId="network-stage-pill"
+                        aria-hidden="true"
+                        transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                        className="absolute inset-0 rounded-xl bg-[#2563EB]/20 border border-[#3B82F6]/50"
+                      />
+                    )}
+                    <span className="relative z-10">{phase.stepLabel}</span>
+
+                    {/* Live Progress Sweep Under Active Stage */}
+                    {selected && autoPlay && !prefersReducedMotion && (
+                      <motion.span
+                        key={`prog-${phase.id}`}
+                        aria-hidden="true"
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: PHASE_DURATION_MS / 1000, ease: 'linear' }}
+                        className="absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-[#38BDF8]"
+                      />
+                    )}
                   </button>
                 </React.Fragment>
               );
@@ -156,7 +188,7 @@ export function NetworkIntelligenceSection() {
               type="button"
               onClick={() => setAutoPlay((v) => !v)}
               aria-label={autoPlay ? 'Pause network demonstration' : 'Resume network demonstration'}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-white/12 text-[11px] font-mono uppercase tracking-wider text-[#CBD5E1] hover:text-white hover:border-white/25 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3B82F6]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/10 bg-white/[0.03] text-[11px] font-mono uppercase tracking-wider text-[#CBD5E1] hover:text-white hover:border-white/25 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3B82F6]"
             >
               {autoPlay ? (
                 <>
@@ -173,8 +205,14 @@ export function NetworkIntelligenceSection() {
           )}
         </div>
 
-        {/* Continuous Cinematic Call Sequence */}
-        <div className="relative w-full aspect-[16/10] sm:aspect-[21/10] min-h-[420px] rounded-sm overflow-hidden bg-[#05080F] border border-white/[0.1]">
+        {/* Continuous Cinematic Call Viewport */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          className="relative w-full aspect-[16/10] sm:aspect-[21/10] min-h-[420px] rounded-2xl overflow-hidden bg-[#05080F] ring-1 ring-white/[0.1] shadow-[0_32px_90px_rgba(0,0,0,0.65)]"
+        >
           <Image
             src="/images/cinematic/network-call.jpg"
             alt="A colleague speaking on a video call as Talk2Me adapts smoothly to changing network conditions"
@@ -185,24 +223,38 @@ export function NetworkIntelligenceSection() {
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080F]/95 via-[#05080F]/25 to-[#05080F]/65"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080F]/95 via-[#05080F]/22 to-[#05080F]/65"
           />
 
-          {/* Top Bar: Minimal Status */}
-          <div className="absolute inset-x-0 top-0 p-4 sm:p-7 flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.18em] text-[#38BDF8]">
-                <span className="size-1.5 rounded-full bg-[#38BDF8]" aria-hidden="true" />
-                <span>{activePhase.stepLabel}</span>
-              </div>
-              <p className="text-xs sm:text-sm text-[#E2E8F0] font-medium max-w-xl">
-                {activePhase.stateSummary}
-              </p>
-            </div>
+          {/* Top Bar: Crossfading Status */}
+          <div className="absolute inset-x-0 top-0 p-5 sm:p-8 flex flex-wrap items-start justify-between gap-4">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activePhase.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: 6 }}
+                transition={{ duration: 0.26, ease: 'easeOut' }}
+                className="space-y-1"
+              >
+                <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.18em] text-[#38BDF8]">
+                  <span className="relative flex size-2" aria-hidden="true">
+                    {!prefersReducedMotion && (
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#38BDF8] opacity-70" />
+                    )}
+                    <span className="relative inline-flex rounded-full size-2 bg-[#38BDF8]" />
+                  </span>
+                  <span>{activePhase.stepLabel}</span>
+                </div>
+                <p className="text-xs sm:text-sm text-[#E2E8F0] font-medium max-w-xl">
+                  {activePhase.stateSummary}
+                </p>
+              </motion.div>
+            </AnimatePresence>
 
             <div
-              className={`font-mono text-xs transition-opacity duration-500 ${
-                activePhase.simplifiedChrome ? 'opacity-70' : 'opacity-100'
+              className={`px-3 py-1.5 rounded-full bg-[#05080F]/65 backdrop-blur-md border border-white/10 font-mono text-xs transition-opacity duration-500 ${
+                activePhase.simplifiedChrome ? 'opacity-75' : 'opacity-100'
               }`}
             >
               <span className="text-[10px] uppercase tracking-wider text-[#94A3B8] mr-2">
@@ -221,52 +273,72 @@ export function NetworkIntelligenceSection() {
           </div>
 
           {/* Center Audio-Prioritised Indicator (appears cleanly during ADAPT) */}
-          <motion.div
-            initial={false}
-            animate={{
-              opacity: activePhase.simplifiedChrome ? 1 : 0,
-              y: activePhase.simplifiedChrome ? 0 : 6,
-            }}
-            transition={{ duration: 0.35 }}
-            aria-hidden={!activePhase.simplifiedChrome}
-            className="pointer-events-none absolute inset-0 flex items-center justify-center px-6"
-          >
-            <div className="px-5 py-3 rounded-sm bg-[#05080F]/85 border border-[#3B82F6]/45 text-center space-y-1.5">
-              <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#38BDF8]">
-                Audio Prioritised
-              </div>
-              <div className="text-xs text-[#CBD5E1]">
-                Interface simplified · Conversation continues uninterrupted
-              </div>
-            </div>
-          </motion.div>
+          <AnimatePresence>
+            {activePhase.simplifiedChrome && (
+              <motion.div
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.94, y: 8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -6 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="pointer-events-none absolute inset-0 flex items-center justify-center px-6"
+              >
+                <div className="px-6 py-4 rounded-2xl bg-[#05080F]/88 backdrop-blur-md border border-[#3B82F6]/50 shadow-[0_0_40px_rgba(37,99,235,0.28)] text-center space-y-1.5">
+                  <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#38BDF8]">
+                    Audio Prioritised
+                  </div>
+                  <div className="text-xs text-[#CBD5E1]">
+                    Interface simplified · Conversation continues uninterrupted
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Bottom Bar: Spoken Continuity */}
-          <div className="absolute inset-x-0 bottom-0 p-4 sm:p-7 space-y-4">
-            <div className="max-w-2xl border-l-2 border-[#3B82F6] pl-3.5 py-0.5">
-              <p className="text-xs sm:text-sm text-[#F8FAFC] leading-relaxed">
-                {activePhase.captionText}
-              </p>
+          <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8 space-y-4">
+            <div className="max-w-2xl border-l-2 border-[#3B82F6] pl-4 py-0.5 min-h-[2.75rem] flex items-center">
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={activePhase.id}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.28, ease: 'easeOut' }}
+                  className="text-xs sm:text-sm text-[#F8FAFC] leading-relaxed"
+                >
+                  {activePhase.captionText}
+                </motion.p>
+              </AnimatePresence>
             </div>
 
-            <div className="pt-3 border-t border-white/[0.1] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] font-mono">
+            <div className="pt-3.5 border-t border-white/[0.1] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] font-mono">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5">
                 <span className="text-[#94A3B8]">
-                  VIDEO: <strong className="font-normal text-[#F8FAFC]">{activePhase.videoPolicy}</strong>
+                  VIDEO:{' '}
+                  <strong className="font-normal text-[#F8FAFC]">{activePhase.videoPolicy}</strong>
                 </span>
                 <span className="text-[#94A3B8]">
-                  AUDIO: <strong className="font-normal text-[#38BDF8]">{activePhase.audioPolicy}</strong>
+                  AUDIO:{' '}
+                  <strong className="font-normal text-[#38BDF8]">{activePhase.audioPolicy}</strong>
                 </span>
               </div>
 
               <div className="inline-flex items-center gap-2 text-[#CBD5E1]">
                 <span>VOICE</span>
-                <span className="inline-flex items-end gap-[2px] h-3" aria-hidden="true">
-                  {[5, 10, 8, 12, 7, 11, 9, 6].map((h, i) => (
-                    <span
+                <span className="inline-flex items-end gap-[2.5px] h-3.5" aria-hidden="true">
+                  {[5, 11, 8, 13, 7, 12, 9, 6].map((h, i) => (
+                    <motion.span
                       key={i}
                       style={{ height: `${h}px` }}
-                      className="w-[2px] bg-[#38BDF8] rounded-full"
+                      animate={prefersReducedMotion ? undefined : { scaleY: [0.55, 1.15, 0.75, 1] }}
+                      transition={{
+                        duration: 1.1 + (i % 3) * 0.2,
+                        repeat: Infinity,
+                        repeatType: 'mirror',
+                        delay: i * 0.08,
+                        ease: 'easeInOut',
+                      }}
+                      className="w-[2px] bg-[#38BDF8] rounded-full origin-bottom"
                     />
                   ))}
                 </span>
@@ -274,7 +346,7 @@ export function NetworkIntelligenceSection() {
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

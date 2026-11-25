@@ -4,18 +4,28 @@ import React from 'react';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
 
+const WAVE_BARS = [6, 14, 22, 11, 26, 18, 9, 24, 16, 28, 13, 20, 8, 17, 23, 12, 19, 10, 15, 7];
+
 export function ProblemSection() {
   const prefersReducedMotion = useReducedMotion();
+
+  const revealEase = [0.16, 1, 0.3, 1] as const;
 
   return (
     <section
       id="problem"
       aria-labelledby="problem-heading"
-      className="relative w-full bg-[#05080F] text-[#F8FAFC] py-28 sm:py-36 lg:py-44 border-t border-white/[0.06] scroll-mt-20"
+      className="relative w-full bg-[#05080F] text-[#F8FAFC] py-28 sm:py-36 lg:py-44 scroll-mt-20"
     >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
         {/* Section Header */}
-        <div className="max-w-4xl pb-20 sm:pb-28 border-b border-white/[0.08]">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: 0.8, ease: revealEase }}
+          className="max-w-4xl pb-20 sm:pb-28 border-b border-white/[0.07]"
+        >
           <p className="text-xs font-mono uppercase tracking-[0.22em] text-[#38BDF8] mb-5">
             The Fragility of Modern Communication
           </p>
@@ -25,12 +35,18 @@ export function ProblemSection() {
           >
             The world is connected. But communication is still fragile.
           </h2>
-        </div>
+        </motion.div>
 
         {/* 01 — CONNECTION */}
-        <article className="py-20 sm:py-28 lg:py-32 border-b border-white/[0.08]">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <div className="lg:col-span-5 space-y-6">
+        <article className="py-20 sm:py-28 lg:py-32 border-b border-white/[0.07]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={{ duration: 0.75, ease: revealEase }}
+              className="lg:col-span-5 space-y-6"
+            >
               <div className="inline-flex items-center gap-3 text-xs font-mono tracking-[0.2em] uppercase text-[#94A3B8]">
                 <span className="text-[#3B82F6]">01</span>
                 <span aria-hidden="true" className="w-6 h-px bg-white/20" />
@@ -42,15 +58,29 @@ export function ProblemSection() {
               <p className="text-base sm:text-lg text-[#94A3B8] leading-relaxed max-w-md">
                 Conventional tools assume abundant, uninterrupted bandwidth. The moment a link fluctuates, video freezes, voices clip, and context fractures.
               </p>
-            </div>
+            </motion.div>
 
-            <div className="lg:col-span-7">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm bg-[#080E1C] border border-white/[0.08]">
+            <motion.div
+              initial={
+                prefersReducedMotion
+                  ? false
+                  : { opacity: 0, scale: 0.96, clipPath: 'inset(5% 3% 5% 3% round 16px)' }
+              }
+              whileInView={{
+                opacity: 1,
+                scale: 1,
+                clipPath: 'inset(0% 0% 0% 0% round 16px)',
+              }}
+              viewport={{ once: true, amount: 0.28 }}
+              transition={{ duration: 0.95, ease: revealEase }}
+              className="lg:col-span-7"
+            >
+              <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#080E1C] ring-1 ring-white/[0.08] shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
                 <motion.div
                   initial={prefersReducedMotion ? { scale: 1 } : { scale: 1.01 }}
-                  whileInView={prefersReducedMotion ? { scale: 1 } : { scale: 1.05 }}
+                  whileInView={prefersReducedMotion ? { scale: 1 } : { scale: 1.06 }}
                   viewport={{ once: false, amount: 0.35 }}
-                  transition={{ duration: 9, ease: 'linear' }}
+                  transition={{ duration: 10, ease: 'linear' }}
                   className="relative h-full w-full"
                 >
                   <Image
@@ -63,10 +93,10 @@ export function ProblemSection() {
                 </motion.div>
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080F]/90 via-[#05080F]/20 to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080F]/92 via-[#05080F]/18 to-transparent"
                 />
 
-                {/* Minimal Carrier vs. Continuity Telemetry Strip */}
+                {/* Animated Carrier vs. Continuity Telemetry Strip */}
                 <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#94A3B8]">
@@ -85,35 +115,53 @@ export function ProblemSection() {
                         strokeWidth="1"
                         strokeDasharray="3 3"
                       />
-                      {/* Adapted voice line remaining steady */}
-                      <path
+                      {/* Adapted voice line remaining steady with live draw */}
+                      <motion.path
                         d="M 2 12 C 60 12, 110 13, 165 12 C 205 11, 232 12, 258 12"
                         stroke="#38BDF8"
-                        strokeWidth="1.5"
+                        strokeWidth="1.75"
+                        initial={prefersReducedMotion ? { pathLength: 1 } : { pathLength: 0 }}
+                        whileInView={{ pathLength: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 1.4, ease: 'easeOut' }}
                       />
                     </svg>
                   </div>
 
-                  <div className="inline-flex items-center gap-2.5 text-[11px] font-mono text-[#E2E8F0] border-l border-[#3B82F6] pl-3">
+                  <div className="inline-flex items-center gap-2.5 text-[11px] font-mono text-[#E2E8F0] border-l-2 border-[#3B82F6] pl-3">
                     <span>Voice Channel Protected</span>
                     <span className="text-[#38BDF8]">· Continuity Intact</span>
                   </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </article>
 
         {/* 02 — UNDERSTANDING */}
-        <article className="py-20 sm:py-28 lg:py-32 border-b border-white/[0.08]">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <div className="lg:col-span-7 order-2 lg:order-1">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm bg-[#080E1C] border border-white/[0.08]">
+        <article className="py-20 sm:py-28 lg:py-32 border-b border-white/[0.07]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+            <motion.div
+              initial={
+                prefersReducedMotion
+                  ? false
+                  : { opacity: 0, scale: 0.96, clipPath: 'inset(5% 3% 5% 3% round 16px)' }
+              }
+              whileInView={{
+                opacity: 1,
+                scale: 1,
+                clipPath: 'inset(0% 0% 0% 0% round 16px)',
+              }}
+              viewport={{ once: true, amount: 0.28 }}
+              transition={{ duration: 0.95, ease: revealEase }}
+              className="lg:col-span-7 order-2 lg:order-1"
+            >
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#080E1C] ring-1 ring-white/[0.08] shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
                 <motion.div
-                  initial={prefersReducedMotion ? { scale: 1 } : { scale: 1.04 }}
+                  initial={prefersReducedMotion ? { scale: 1 } : { scale: 1.05 }}
                   whileInView={prefersReducedMotion ? { scale: 1 } : { scale: 1.0 }}
                   viewport={{ once: false, amount: 0.35 }}
-                  transition={{ duration: 9, ease: 'linear' }}
+                  transition={{ duration: 10, ease: 'linear' }}
                   className="relative h-full w-full"
                 >
                   <Image
@@ -126,32 +174,48 @@ export function ProblemSection() {
                 </motion.div>
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080F]/90 via-transparent to-[#05080F]/20"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080F]/92 via-transparent to-[#05080F]/18"
                 />
 
-                {/* Subtle Acoustic Waveform Representation */}
+                {/* Living Acoustic Waveform Representation */}
                 <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-1" aria-hidden="true">
-                    {[6, 14, 22, 11, 26, 18, 9, 24, 16, 28, 13, 20, 8, 17, 23, 12, 19, 10, 15, 7].map(
-                      (height, idx) => (
-                        <span
-                          key={idx}
-                          style={{ height: `${height}px` }}
-                          className={`w-[2px] rounded-full ${
-                            idx % 3 === 0 ? 'bg-[#38BDF8]/90' : 'bg-white/45'
-                          }`}
-                        />
-                      ),
-                    )}
+                  <div className="flex items-center gap-1.5 h-8" aria-hidden="true">
+                    {WAVE_BARS.map((height, idx) => (
+                      <motion.span
+                        key={idx}
+                        style={{ height: `${height}px` }}
+                        animate={
+                          prefersReducedMotion
+                            ? undefined
+                            : { scaleY: [0.55, 1.15, 0.7, 1] }
+                        }
+                        transition={{
+                          duration: 1.8 + (idx % 4) * 0.25,
+                          repeat: Infinity,
+                          repeatType: 'mirror',
+                          delay: idx * 0.06,
+                          ease: 'easeInOut',
+                        }}
+                        className={`w-[2px] rounded-full origin-center ${
+                          idx % 3 === 0 ? 'bg-[#38BDF8]' : 'bg-white/50'
+                        }`}
+                      />
+                    ))}
                   </div>
                   <div className="text-[11px] font-mono tracking-wider uppercase text-[#CBD5E1]">
                     Cadence · Accent · Natural Inflection
                   </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="lg:col-span-5 order-1 lg:order-2 space-y-6">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={{ duration: 0.75, ease: revealEase }}
+              className="lg:col-span-5 order-1 lg:order-2 space-y-6"
+            >
               <div className="inline-flex items-center gap-3 text-xs font-mono tracking-[0.2em] uppercase text-[#94A3B8]">
                 <span className="text-[#3B82F6]">02</span>
                 <span aria-hidden="true" className="w-6 h-px bg-white/20" />
@@ -163,14 +227,20 @@ export function ProblemSection() {
               <p className="text-base sm:text-lg text-[#94A3B8] leading-relaxed max-w-md">
                 Speech systems trained narrow-first misread regional accents, local expressions, and natural rhythm — forcing speakers to slow down or repeat themselves.
               </p>
-            </div>
+            </motion.div>
           </div>
         </article>
 
         {/* 03 — CONTINUITY */}
         <article className="pt-20 sm:pt-28 lg:pt-32">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <div className="lg:col-span-5 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={{ duration: 0.75, ease: revealEase }}
+              className="lg:col-span-5 space-y-6"
+            >
               <div className="inline-flex items-center gap-3 text-xs font-mono tracking-[0.2em] uppercase text-[#94A3B8]">
                 <span className="text-[#3B82F6]">03</span>
                 <span aria-hidden="true" className="w-6 h-px bg-white/20" />
@@ -182,11 +252,25 @@ export function ProblemSection() {
               <p className="text-base sm:text-lg text-[#94A3B8] leading-relaxed max-w-md">
                 When a call closes, critical context vanishes with it. Teams spend hours reconstructing why a decision was made or what was agreed weeks earlier.
               </p>
-            </div>
+            </motion.div>
 
             {/* Meeting Dissolving Into a Persistent Knowledge Timeline */}
-            <div className="lg:col-span-7">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm bg-[#080E1C] border border-white/[0.08] grid grid-cols-1 sm:grid-cols-12">
+            <motion.div
+              initial={
+                prefersReducedMotion
+                  ? false
+                  : { opacity: 0, scale: 0.96, clipPath: 'inset(5% 3% 5% 3% round 16px)' }
+              }
+              whileInView={{
+                opacity: 1,
+                scale: 1,
+                clipPath: 'inset(0% 0% 0% 0% round 16px)',
+              }}
+              viewport={{ once: true, amount: 0.28 }}
+              transition={{ duration: 0.95, ease: revealEase }}
+              className="lg:col-span-7"
+            >
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#080E1C] ring-1 ring-white/[0.08] shadow-[0_24px_70px_rgba(0,0,0,0.55)] grid grid-cols-1 sm:grid-cols-12">
                 {/* Left half: Cinematic Meeting Dissolve */}
                 <div className="relative sm:col-span-7 min-h-[220px] sm:min-h-full">
                   <Image
@@ -202,46 +286,67 @@ export function ProblemSection() {
                   />
                 </div>
 
-                {/* Right half: Persistent Timeline of Decisions & Knowledge */}
+                {/* Right half: Persistent Timeline with Sequential Scroll Illumination */}
                 <div className="relative sm:col-span-5 bg-[#080E1C] p-5 sm:p-6 flex flex-col justify-center">
                   <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#38BDF8] mb-4">
                     Persistent Timeline
                   </div>
-                  <ol className="relative border-l border-white/15 pl-4 space-y-4">
-                    <li>
-                      <span
-                        aria-hidden="true"
-                        className="absolute -left-[3.5px] mt-1.5 size-1.5 rounded-full bg-[#3B82F6]"
-                      />
-                      <p className="text-[11px] font-mono text-[#94A3B8]">14 Oct · Architecture Sync</p>
-                      <p className="text-xs sm:text-[13px] text-[#F8FAFC] font-medium mt-0.5">
-                        Regional relay node approved
-                      </p>
-                    </li>
-                    <li>
-                      <span
-                        aria-hidden="true"
-                        className="absolute -left-[3.5px] mt-1.5 size-1.5 rounded-full bg-white/45"
-                      />
-                      <p className="text-[11px] font-mono text-[#94A3B8]">28 Oct · Operations Thread</p>
-                      <p className="text-xs sm:text-[13px] text-[#E2E8F0] mt-0.5">
-                        Campus rollout schedule updated
-                      </p>
-                    </li>
-                    <li>
-                      <span
-                        aria-hidden="true"
-                        className="absolute -left-[3.5px] mt-1.5 size-1.5 rounded-full bg-[#38BDF8]"
-                      />
-                      <p className="text-[11px] font-mono text-[#38BDF8]">Today · Searchable Memory</p>
-                      <p className="text-xs sm:text-[13px] text-[#F8FAFC] font-medium mt-0.5">
-                        3 decisions &amp; 5 commitments retained
-                      </p>
-                    </li>
-                  </ol>
+                  <div className="relative pl-4">
+                    <motion.div
+                      aria-hidden="true"
+                      initial={prefersReducedMotion ? { scaleY: 1 } : { scaleY: 0 }}
+                      whileInView={{ scaleY: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 1.1, ease: revealEase }}
+                      className="absolute left-0 top-1.5 bottom-1.5 w-px origin-top bg-gradient-to-b from-[#3B82F6] via-white/25 to-[#38BDF8]"
+                    />
+                    <ol className="space-y-4">
+                      {[
+                        {
+                          dot: 'bg-[#3B82F6]',
+                          meta: '14 Oct · Architecture Sync',
+                          metaClass: 'text-[#94A3B8]',
+                          text: 'Regional relay node approved',
+                          textClass: 'text-[#F8FAFC] font-medium',
+                        },
+                        {
+                          dot: 'bg-white/55',
+                          meta: '28 Oct · Operations Thread',
+                          metaClass: 'text-[#94A3B8]',
+                          text: 'Campus rollout schedule updated',
+                          textClass: 'text-[#E2E8F0]',
+                        },
+                        {
+                          dot: 'bg-[#38BDF8] shadow-[0_0_10px_#38BDF8]',
+                          meta: 'Today · Searchable Memory',
+                          metaClass: 'text-[#38BDF8]',
+                          text: '3 decisions & 5 commitments retained',
+                          textClass: 'text-[#F8FAFC] font-medium',
+                        },
+                      ].map((node, i) => (
+                        <motion.li
+                          key={node.meta}
+                          initial={prefersReducedMotion ? false : { opacity: 0, x: 10 }}
+                          whileInView={{ opacity: 1, x: 0 }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.55, delay: 0.18 * i, ease: revealEase }}
+                          className="relative"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -left-[19.5px] mt-1.5 size-2 rounded-full ${node.dot}`}
+                          />
+                          <p className={`text-[11px] font-mono ${node.metaClass}`}>{node.meta}</p>
+                          <p className={`text-xs sm:text-[13px] mt-0.5 ${node.textClass}`}>
+                            {node.text}
+                          </p>
+                        </motion.li>
+                      ))}
+                    </ol>
+                  </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </article>
       </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
@@ -37,8 +37,12 @@ export function NetworkSignalTrace({
   intensity?: 'subtle' | 'medium';
   className?: string;
 }) {
+  const uid = useId().replace(/:/g, '');
   const prefersReducedMotion = useReducedMotion();
-  const baseOpacity = intensity === 'medium' ? 'opacity-45' : 'opacity-28';
+  const baseOpacity = intensity === 'medium' ? 'opacity-50' : 'opacity-30';
+
+  const primaryGradId = `t2m-sig-primary-${uid}`;
+  const secondaryGradId = `t2m-sig-secondary-${uid}`;
 
   return (
     <svg
@@ -49,16 +53,16 @@ export function NetworkSignalTrace({
       className={`pointer-events-none absolute inset-0 h-full w-full ${baseOpacity} ${className}`}
     >
       <defs>
-        <linearGradient id="t2m-signal-grad" x1="0%" y1="50%" x2="100%" y2="50%">
+        <linearGradient id={primaryGradId} x1="0%" y1="50%" x2="100%" y2="50%">
           <stop offset="0%" stopColor="#1E3A8A" stopOpacity="0" />
-          <stop offset="28%" stopColor="#3B82F6" stopOpacity="0.65" />
-          <stop offset="55%" stopColor="#38BDF8" stopOpacity="0.9" />
-          <stop offset="82%" stopColor="#2563EB" stopOpacity="0.55" />
+          <stop offset="26%" stopColor="#3B82F6" stopOpacity="0.65" />
+          <stop offset="52%" stopColor="#38BDF8" stopOpacity="0.95" />
+          <stop offset="80%" stopColor="#2563EB" stopOpacity="0.55" />
           <stop offset="100%" stopColor="#1E3A8A" stopOpacity="0" />
         </linearGradient>
-        <linearGradient id="t2m-signal-secondary" x1="0%" y1="50%" x2="100%" y2="50%">
+        <linearGradient id={secondaryGradId} x1="0%" y1="50%" x2="100%" y2="50%">
           <stop offset="0%" stopColor="#0F172A" stopOpacity="0" />
-          <stop offset="50%" stopColor="#60A5FA" stopOpacity="0.35" />
+          <stop offset="50%" stopColor="#60A5FA" stopOpacity="0.32" />
           <stop offset="100%" stopColor="#0F172A" stopOpacity="0" />
         </linearGradient>
       </defs>
@@ -66,20 +70,20 @@ export function NetworkSignalTrace({
       {/* Primary thin carrier filament */}
       <motion.path
         d="M -40 390 C 260 355, 490 430, 760 340 C 1020 255, 1210 315, 1480 265"
-        stroke="url(#t2m-signal-grad)"
-        strokeWidth="1.15"
+        stroke={`url(#${primaryGradId})`}
+        strokeWidth="1.2"
         strokeLinecap="round"
-        initial={prefersReducedMotion ? { pathLength: 1, opacity: 0.7 } : { pathLength: 0.35, opacity: 0.45 }}
+        initial={prefersReducedMotion ? { pathLength: 1, opacity: 0.7 } : { pathLength: 0.3, opacity: 0.4 }}
         animate={
           prefersReducedMotion
             ? { pathLength: 1, opacity: 0.7 }
             : {
-                pathLength: [0.45, 1, 0.65, 1],
-                opacity: [0.4, 0.85, 0.55, 0.85],
+                pathLength: [0.4, 1, 0.65, 1],
+                opacity: [0.4, 0.9, 0.55, 0.9],
               }
         }
         transition={{
-          duration: 14,
+          duration: 12,
           repeat: Infinity,
           repeatType: 'reverse',
           ease: 'easeInOut',
@@ -89,12 +93,12 @@ export function NetworkSignalTrace({
       {/* Secondary harmonic trace */}
       <path
         d="M -40 422 C 310 395, 560 448, 830 368 C 1080 292, 1260 340, 1480 302"
-        stroke="url(#t2m-signal-secondary)"
+        stroke={`url(#${secondaryGradId})`}
         strokeWidth="0.75"
         strokeDasharray="5 9"
       />
 
-      {/* Minimal coordinate relay ticks (not orbs) */}
+      {/* Minimal coordinate relay ticks */}
       <g stroke="#38BDF8" strokeOpacity="0.55" strokeWidth="1">
         <line x1="360" y1="378" x2="360" y2="390" />
         <line x1="354" y1="384" x2="366" y2="384" />
@@ -156,7 +160,7 @@ export function CinematicSequence({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: prefersReducedMotion ? 0 : 1.6, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: prefersReducedMotion ? 0 : 1.7, ease: [0.22, 1, 0.36, 1] }}
           className="absolute inset-0"
         >
           <motion.div

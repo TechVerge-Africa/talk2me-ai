@@ -3,7 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from 'framer-motion';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { useAuth } from '@/features/auth/use-auth';
 
@@ -16,9 +22,17 @@ const NAV_LINKS = [
 
 export function MarketingNavbar() {
   const [scrolled, setScrolled] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, loading } = useAuth();
   const prefersReducedMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -51,14 +65,27 @@ export function MarketingNavbar() {
         Skip to main content
       </a>
 
+      {/* Precision Top Scroll-Progress Filament */}
+      {!prefersReducedMotion && (
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: smoothProgress }}
+          className="fixed top-0 inset-x-0 z-[60] h-[1.5px] origin-left bg-gradient-to-r from-[#2563EB] via-[#38BDF8] to-[#60A5FA] pointer-events-none"
+        />
+      )}
+
       <header
-        className={`fixed top-0 inset-x-0 z-50 w-full transition-all duration-300 ${
-          scrolled
-            ? 'bg-[#05080F]/95 backdrop-blur-md border-b border-white/[0.08] shadow-[0_8px_30px_rgba(0,0,0,0.45)]'
-            : 'bg-transparent border-b border-transparent'
+        className={`fixed top-0 inset-x-0 z-50 w-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          scrolled ? 'py-2.5 sm:py-3 px-3 sm:px-6' : 'py-0 px-0'
         }`}
       >
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 h-16 sm:h-18 lg:h-20 flex items-center justify-between gap-4 sm:gap-6">
+        <div
+          className={`mx-auto flex items-center justify-between gap-4 sm:gap-6 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            scrolled
+              ? 'max-w-[1200px] h-14 sm:h-15 px-4 sm:px-6 rounded-full bg-[#060A14]/90 backdrop-blur-xl border border-white/[0.09] shadow-[0_18px_50px_rgba(0,0,0,0.6)]'
+              : 'max-w-[1360px] h-16 sm:h-18 lg:h-20 px-4 sm:px-8 lg:px-12 bg-transparent border border-transparent'
+          }`}
+        >
           {/* Left: Official Talk2Me Logo */}
           <Link
             href="/"
@@ -71,25 +98,40 @@ export function MarketingNavbar() {
               width={148}
               height={38}
               priority
-              className="h-7 sm:h-8 lg:h-9 w-auto object-contain"
+              className={`w-auto object-contain transition-all duration-300 ${
+                scrolled ? 'h-6.5 sm:h-7.5' : 'h-7 sm:h-8 lg:h-9'
+              }`}
             />
           </Link>
 
-          {/* Center: Editorial Dot-Separated Links */}
-          <nav aria-label="Primary" className="hidden lg:flex items-center">
-            <ul className="flex items-center gap-3 text-[13px] font-medium tracking-[0.01em] text-[#CBD5E1]">
+          {/* Center: Editorial Dot-Separated Links with Magnetic Hover Pill */}
+          <nav
+            aria-label="Primary"
+            onMouseLeave={() => setHoveredNav(null)}
+            className="hidden lg:flex items-center"
+          >
+            <ul className="flex items-center gap-1.5 text-[13px] font-medium tracking-[0.01em] text-[#CBD5E1]">
               {NAV_LINKS.map((item, idx) => (
                 <React.Fragment key={item.label}>
                   {idx > 0 && (
-                    <li aria-hidden="true" className="text-white/25 select-none">
+                    <li aria-hidden="true" className="text-white/20 select-none px-0.5">
                       ·
                     </li>
                   )}
-                  <li>
+                  <li className="relative">
                     <Link
                       href={item.href}
-                      className="px-2 py-1.5 text-[#CBD5E1] hover:text-white transition-colors duration-200 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3B82F6]"
+                      onMouseEnter={() => setHoveredNav(item.label)}
+                      className="relative z-10 inline-block px-3 py-1.5 text-[#CBD5E1] hover:text-white transition-colors duration-200 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3B82F6]"
                     >
+                      {hoveredNav === item.label && !prefersReducedMotion && (
+                        <motion.span
+                          layoutId="nav-hover-capsule"
+                          aria-hidden="true"
+                          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                          className="absolute inset-0 -z-10 rounded-full bg-white/[0.08]"
+                        />
+                      )}
                       {item.label}
                     </Link>
                   </li>
@@ -99,7 +141,7 @@ export function MarketingNavbar() {
           </nav>
 
           {/* Right: Sign in & Get started */}
-          <div className="hidden lg:flex items-center gap-6 shrink-0">
+          <div className="hidden lg:flex items-center gap-5 shrink-0">
             {!loading && user ? (
               <Link
                 href="/dashboard"
@@ -118,7 +160,7 @@ export function MarketingNavbar() {
                 </Link>
                 <Link
                   href="/auth"
-                  className="group inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium text-[#05080F] bg-[#F8FAFC] hover:bg-white rounded-full transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3B82F6]"
+                  className="group inline-flex items-center gap-2 px-4.5 py-2 text-[13px] font-semibold text-[#05080F] bg-[#F8FAFC] hover:bg-white rounded-full transition-all duration-200 shadow-[0_0_24px_rgba(248,250,252,0.16)] hover:shadow-[0_0_32px_rgba(56,189,248,0.28)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3B82F6]"
                 >
                   <span>Get started</span>
                   <ArrowRight
@@ -167,7 +209,7 @@ export function MarketingNavbar() {
               initial={prefersReducedMotion ? { opacity: 1 } : { x: '100%' }}
               animate={{ x: 0 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { x: '100%' }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
               className="fixed right-0 top-0 bottom-0 z-50 w-[85vw] max-w-sm bg-[#05080F] border-l border-white/10 flex flex-col justify-between p-6 lg:hidden"
             >
               <div>

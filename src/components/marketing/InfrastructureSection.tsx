@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
 type DeploymentMode = 'cloud' | 'self-hosted';
 
@@ -18,7 +18,13 @@ export function InfrastructureSection() {
     >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
         {/* Header */}
-        <div className="max-w-3xl mb-16 sm:mb-20 space-y-5">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-3xl mb-16 sm:mb-20 space-y-5"
+        >
           <p className="text-xs font-mono uppercase tracking-[0.22em] text-[#38BDF8]">
             07 — Your Infrastructure. Your Control.
           </p>
@@ -31,12 +37,18 @@ export function InfrastructureSection() {
           <p className="text-base sm:text-lg text-[#94A3B8] leading-relaxed text-pretty">
             Every organisation is different. Talk2Me is being designed to support managed deployments and self-hosted environments, giving organisations greater control over their communication infrastructure and data.
           </p>
-        </div>
+        </motion.div>
 
-        {/* Main Split: Clean Data-Centre Imagery + Minimal Technical Illustration */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+        {/* Main Split: Clean Data-Centre Imagery + Animated Routing Topology */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           {/* Left: Clean Data Centre Visual Transitioning to Organisation Space */}
-          <div className="lg:col-span-7 relative min-h-[360px] sm:min-h-[460px] rounded-sm overflow-hidden border border-white/[0.1] bg-[#070C17]">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7 relative min-h-[360px] sm:min-h-[460px] rounded-2xl overflow-hidden ring-1 ring-white/[0.1] bg-[#070C17] shadow-[0_28px_80px_rgba(0,0,0,0.6)]"
+          >
             <motion.div
               initial={prefersReducedMotion ? { scale: 1 } : { scale: 1.01 }}
               whileInView={prefersReducedMotion ? { scale: 1 } : { scale: 1.055 }}
@@ -59,71 +71,126 @@ export function InfrastructureSection() {
             />
 
             <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
-              <div className="max-w-lg space-y-1.5">
-                <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#38BDF8]">
-                  {selectedMode === 'self-hosted'
-                    ? 'Organisation-Controlled Environment'
-                    : 'Managed Cloud'}
-                </p>
-                <p className="text-sm sm:text-base text-[#E2E8F0] leading-relaxed">
-                  {selectedMode === 'self-hosted'
-                    ? 'Host Talk2Me within your own environment to keep conversations and institutional knowledge where your policies require.'
-                    : 'Start immediately on managed infrastructure operated and maintained by Talk2Me.'}
-                </p>
-              </div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={selectedMode}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.28, ease: 'easeOut' }}
+                  className="max-w-lg space-y-1.5"
+                >
+                  <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#38BDF8]">
+                    {selectedMode === 'self-hosted'
+                      ? 'Organisation-Controlled Environment'
+                      : 'Managed Cloud'}
+                  </p>
+                  <p className="text-sm sm:text-base text-[#E2E8F0] leading-relaxed">
+                    {selectedMode === 'self-hosted'
+                      ? 'Host Talk2Me within your own environment to keep conversations and institutional knowledge where your policies require.'
+                      : 'Start immediately on managed infrastructure operated and maintained by Talk2Me.'}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Right: Minimal Technical Illustration */}
-          <div className="lg:col-span-5 border border-white/[0.1] rounded-sm bg-[#070B14] p-7 sm:p-9 flex flex-col justify-between">
+          {/* Right: Interactive Animated Routing Diagram */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.85, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5 ring-1 ring-white/[0.1] rounded-2xl bg-[#070B14] p-7 sm:p-9 flex flex-col justify-between shadow-[0_24px_70px_rgba(0,0,0,0.5)]"
+          >
             <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#94A3B8]">
               Deployment Choice
             </div>
 
-            {/* Clean Code-Built Tree Diagram */}
-            <div className="my-12 flex flex-col items-center">
+            {/* Clean Animated SVG Circuit + Branch Cards */}
+            <div className="my-10 flex flex-col items-center w-full">
               {/* Root Node: TALK2ME */}
-              <div className="px-6 py-2.5 border border-white/25 bg-[#0B1222] text-xs font-mono font-semibold tracking-[0.24em] text-[#F8FAFC]">
+              <div className="px-7 py-2.5 rounded-lg border border-white/25 bg-[#0B1222] text-xs font-mono font-semibold tracking-[0.24em] text-[#F8FAFC] shadow-[0_0_24px_rgba(56,189,248,0.12)]">
                 TALK2ME
               </div>
 
-              {/* Stem & Horizontal Connector */}
-              <div aria-hidden="true" className="w-px h-8 bg-white/25" />
-              <div aria-hidden="true" className="w-3/5 h-px bg-white/25 relative">
-                <span className="absolute left-0 top-0 w-px h-7 bg-white/25" />
-                <span className="absolute right-0 top-0 w-px h-7 bg-white/25" />
-              </div>
+              {/* Animated SVG Branch Connector */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 320 68"
+                fill="none"
+                className="w-full max-w-[320px] h-16 overflow-visible"
+              >
+                {/* Base structural rails */}
+                <path
+                  d="M 160 0 L 160 28 L 72 28 L 72 68"
+                  stroke="rgba(255,255,255,0.18)"
+                  strokeWidth="1.25"
+                />
+                <path
+                  d="M 160 0 L 160 28 L 248 28 L 248 68"
+                  stroke="rgba(255,255,255,0.18)"
+                  strokeWidth="1.25"
+                />
+
+                {/* Active electric-blue signal trace */}
+                <motion.path
+                  key={selectedMode}
+                  d={
+                    selectedMode === 'cloud'
+                      ? 'M 160 0 L 160 28 L 72 28 L 72 68'
+                      : 'M 160 0 L 160 28 L 248 28 L 248 68'
+                  }
+                  stroke="#38BDF8"
+                  strokeWidth="1.75"
+                  initial={prefersReducedMotion ? { pathLength: 1 } : { pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                />
+              </svg>
 
               {/* Branches */}
-              <div className="mt-7 grid grid-cols-2 gap-4 w-full">
+              <div className="grid grid-cols-2 gap-4 w-full">
                 <button
                   type="button"
                   onClick={() => setSelectedMode('cloud')}
-                  className={`p-4 sm:p-5 rounded-sm border text-left transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3B82F6] ${
-                    selectedMode === 'cloud'
-                      ? 'border-[#3B82F6] bg-[#0B162C]'
-                      : 'border-white/[0.1] bg-[#05080F] hover:border-white/25'
-                  }`}
+                  className="relative p-4 sm:p-5 rounded-xl border border-white/[0.1] bg-[#05080F] hover:border-white/25 text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3B82F6]"
                 >
-                  <div className="text-[11px] font-mono font-semibold tracking-[0.14em] uppercase text-[#F8FAFC]">
-                    MANAGED CLOUD
+                  {selectedMode === 'cloud' && (
+                    <motion.span
+                      layoutId="infra-mode-frame"
+                      aria-hidden="true"
+                      transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                      className="absolute inset-0 rounded-xl border border-[#38BDF8] bg-[#0B162C] shadow-[0_0_30px_rgba(56,189,248,0.14)]"
+                    />
+                  )}
+                  <div className="relative z-10">
+                    <div className="text-[11px] font-mono font-semibold tracking-[0.14em] uppercase text-[#F8FAFC]">
+                      MANAGED CLOUD
+                    </div>
+                    <div className="mt-1.5 text-xs text-[#94A3B8]">We operate it</div>
                   </div>
-                  <div className="mt-1.5 text-xs text-[#94A3B8]">We operate it</div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setSelectedMode('self-hosted')}
-                  className={`p-4 sm:p-5 rounded-sm border text-left transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3B82F6] ${
-                    selectedMode === 'self-hosted'
-                      ? 'border-[#3B82F6] bg-[#0B162C]'
-                      : 'border-white/[0.1] bg-[#05080F] hover:border-white/25'
-                  }`}
+                  className="relative p-4 sm:p-5 rounded-xl border border-white/[0.1] bg-[#05080F] hover:border-white/25 text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3B82F6]"
                 >
-                  <div className="text-[11px] font-mono font-semibold tracking-[0.14em] uppercase text-[#F8FAFC]">
-                    SELF-HOSTED
+                  {selectedMode === 'self-hosted' && (
+                    <motion.span
+                      layoutId="infra-mode-frame"
+                      aria-hidden="true"
+                      transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                      className="absolute inset-0 rounded-xl border border-[#38BDF8] bg-[#0B162C] shadow-[0_0_30px_rgba(56,189,248,0.14)]"
+                    />
+                  )}
+                  <div className="relative z-10">
+                    <div className="text-[11px] font-mono font-semibold tracking-[0.14em] uppercase text-[#F8FAFC]">
+                      SELF-HOSTED
+                    </div>
+                    <div className="mt-1.5 text-xs text-[#94A3B8]">You control it</div>
                   </div>
-                  <div className="mt-1.5 text-xs text-[#94A3B8]">You control it</div>
                 </button>
               </div>
             </div>
@@ -131,7 +198,7 @@ export function InfrastructureSection() {
             <p className="pt-6 border-t border-white/[0.08] text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
               Choose the simplicity of a managed workspace or keep full ownership in your own environment.
             </p>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

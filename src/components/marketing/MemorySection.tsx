@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { CinematicScene, CinematicSequence } from './CinematicSequence';
 
@@ -20,6 +21,8 @@ const MEMORY_SCENES: CinematicScene[] = [
     motionTo: { scale: 1.0, x: '0.6%', y: '-0.4%' },
   },
 ];
+
+const PIPELINE_STEPS = ['CONVERSATION', 'UNDERSTANDING', 'KNOWLEDGE', 'MEMORY'] as const;
 
 const KNOWLEDGE_ARTIFACTS = [
   {
@@ -76,18 +79,40 @@ const SAMPLE_QUESTIONS = [
 ];
 
 export function MemorySection() {
+  const prefersReducedMotion = useReducedMotion();
   const [selectedQueryIdx, setSelectedQueryIdx] = useState(0);
+  const [pipelineStep, setPipelineStep] = useState(3);
   const activeRecall = SAMPLE_QUESTIONS[selectedQueryIdx];
+
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const timer = window.setInterval(() => {
+      setPipelineStep((prev) => (prev + 1) % PIPELINE_STEPS.length);
+    }, 2200);
+    return () => window.clearInterval(timer);
+  }, [prefersReducedMotion]);
 
   return (
     <section
       id="organisational-memory"
       aria-labelledby="memory-heading"
-      className="relative w-full bg-[#070C17] text-[#F8FAFC] py-28 sm:py-36 lg:py-44 border-t border-white/[0.06] scroll-mt-20"
+      className="relative w-full bg-[#060B15] text-[#F8FAFC] py-28 sm:py-36 lg:py-44 border-t border-white/[0.06] scroll-mt-20 overflow-hidden"
     >
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
+      {/* Subtle Center Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 w-[820px] h-[340px] rounded-full bg-[#38BDF8]/[0.05] blur-[130px]"
+      />
+
+      <div className="relative max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
         {/* Conceptual & Emotional Header */}
-        <div className="max-w-3xl mx-auto text-center space-y-6 mb-16 sm:mb-20">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-3xl mx-auto text-center space-y-6 mb-14 sm:mb-18"
+        >
           <p className="text-xs font-mono uppercase tracking-[0.22em] text-[#38BDF8]">
             06 — Memory
           </p>
@@ -100,34 +125,58 @@ export function MemorySection() {
           <p className="text-base sm:text-lg lg:text-xl text-[#94A3B8] leading-relaxed text-pretty">
             Every conversation contains decisions, ideas, questions and commitments. Talk2Me transforms conversations into knowledge that your team can return to long after the meeting is over.
           </p>
-        </div>
+        </motion.div>
 
-        {/* Visual Pipeline: CONVERSATION → UNDERSTANDING → KNOWLEDGE → MEMORY */}
-        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 py-4 mb-12 border-y border-white/[0.08] text-[11px] sm:text-xs font-mono tracking-[0.18em] uppercase text-[#CBD5E1]">
-          <span className="text-[#F8FAFC]">CONVERSATION</span>
-          <ArrowRight aria-hidden="true" className="size-3.5 text-[#3B82F6]" />
-          <span>UNDERSTANDING</span>
-          <ArrowRight aria-hidden="true" className="size-3.5 text-[#3B82F6]" />
-          <span>KNOWLEDGE</span>
-          <ArrowRight aria-hidden="true" className="size-3.5 text-[#3B82F6]" />
-          <span className="text-[#38BDF8]">MEMORY</span>
+        {/* Animated Signal Pipeline: CONVERSATION → UNDERSTANDING → KNOWLEDGE → MEMORY */}
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 py-4 mb-12 border-y border-white/[0.07] text-[11px] sm:text-xs font-mono tracking-[0.18em] uppercase">
+          {PIPELINE_STEPS.map((label, idx) => {
+            const isHighlighted = prefersReducedMotion ? idx === 3 : idx === pipelineStep;
+            return (
+              <React.Fragment key={label}>
+                {idx > 0 && (
+                  <ArrowRight
+                    aria-hidden="true"
+                    className={`size-3.5 transition-colors duration-500 ${
+                      isHighlighted ? 'text-[#38BDF8]' : 'text-[#3B82F6]/50'
+                    }`}
+                  />
+                )}
+                <span
+                  className={`px-3 py-1 rounded-full transition-all duration-500 ${
+                    isHighlighted
+                      ? 'text-[#38BDF8] bg-[#38BDF8]/10 ring-1 ring-[#38BDF8]/30'
+                      : 'text-[#CBD5E1]/75'
+                  }`}
+                >
+                  {label}
+                </span>
+              </React.Fragment>
+            );
+          })}
         </div>
 
         {/* Part 1: Cinematic Meeting Transforming Into Persistent Knowledge Timeline */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 border border-white/[0.1] rounded-sm overflow-hidden bg-[#05080F]">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+          className="grid grid-cols-1 lg:grid-cols-12 ring-1 ring-white/[0.1] rounded-2xl overflow-hidden bg-[#05080F] shadow-[0_28px_80px_rgba(0,0,0,0.6)]"
+        >
           {/* Left: Live Meeting Visual */}
-          <div className="relative lg:col-span-6 min-h-[340px] sm:min-h-[440px]">
+          <div className="relative lg:col-span-6 min-h-[340px] sm:min-h-[450px]">
             <CinematicSequence
               scenes={MEMORY_SCENES}
               intervalMs={6400}
               showNetworkSignal
               signalIntensity="subtle"
               className="absolute inset-0 h-full w-full"
-              overlayClassName="bg-gradient-to-t lg:bg-gradient-to-r from-[#05080F]/30 via-[#05080F]/40 to-[#05080F]"
+              overlayClassName="bg-gradient-to-t lg:bg-gradient-to-r from-[#05080F]/35 via-[#05080F]/45 to-[#05080F]"
             />
             <div className="relative z-10 h-full p-6 sm:p-8 flex flex-col justify-between">
-              <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#CBD5E1]">
-                Live Meeting
+              <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-[#05080F]/70 backdrop-blur-md border border-white/10 text-[11px] font-mono uppercase tracking-[0.18em] text-[#CBD5E1]">
+                <span className="size-1.5 rounded-full bg-[#38BDF8]" aria-hidden="true" />
+                <span>Live Meeting</span>
               </div>
               <div className="max-w-sm space-y-2">
                 <p className="text-xs font-mono text-[#38BDF8]">12 Oct · 14:22</p>
@@ -147,14 +196,19 @@ export function MemorySection() {
               <span className="text-[11px] font-mono text-[#38BDF8]">Always Accessible</span>
             </div>
 
-            <div className="space-y-3">
-              {KNOWLEDGE_ARTIFACTS.map((item) => (
-                <div
+            <div className="space-y-2.5">
+              {KNOWLEDGE_ARTIFACTS.map((item, idx) => (
+                <motion.div
                   key={item.kind}
-                  className={`p-3.5 rounded-sm border transition-colors ${
+                  initial={prefersReducedMotion ? false : { opacity: 0, x: 14 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  whileHover={prefersReducedMotion ? undefined : { x: 4 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.45, delay: idx * 0.07, ease: [0.16, 1, 0.3, 1] }}
+                  className={`p-3.5 rounded-xl border transition-colors ${
                     item.highlighted
-                      ? 'border-[#3B82F6]/60 bg-[#0B1428]'
-                      : 'border-white/[0.07] bg-[#080D19]'
+                      ? 'border-[#3B82F6]/60 bg-[#0B1428] shadow-[0_0_30px_rgba(37,99,235,0.14)]'
+                      : 'border-white/[0.07] bg-[#080D19] hover:border-white/15'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
@@ -168,73 +222,107 @@ export function MemorySection() {
                     <span className="text-[11px] font-mono text-[#94A3B8]">{item.meta}</span>
                   </div>
                   <p className="text-xs sm:text-sm text-[#F8FAFC] font-medium">{item.title}</p>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Part 2: The Recall Moment — Question to Original Conversation */}
-        <div className="mt-8 border border-white/[0.1] rounded-sm bg-[#05080F] p-6 sm:p-8 lg:p-10">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-8 ring-1 ring-white/[0.1] rounded-2xl bg-[#05080F] p-6 sm:p-8 lg:p-10 shadow-[0_24px_70px_rgba(0,0,0,0.5)]"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-white/[0.08]">
             <span className="text-xs font-mono uppercase tracking-[0.18em] text-[#94A3B8]">
               Weeks Later · Ask Your Workspace
             </span>
-            <div className="flex flex-wrap items-center gap-2">
-              {SAMPLE_QUESTIONS.map((q, idx) => (
-                <button
-                  key={q.query}
-                  type="button"
-                  onClick={() => setSelectedQueryIdx(idx)}
-                  className={`px-3 py-1.5 rounded-full text-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3B82F6] ${
-                    selectedQueryIdx === idx
-                      ? 'bg-[#2563EB] text-white font-medium'
-                      : 'bg-white/[0.05] text-[#94A3B8] hover:text-white'
-                  }`}
-                >
-                  {idx === 0 ? 'Deadline decision' : 'Action ownership'}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-white/[0.04] border border-white/[0.07]">
+              {SAMPLE_QUESTIONS.map((q, idx) => {
+                const active = selectedQueryIdx === idx;
+                return (
+                  <button
+                    key={q.query}
+                    type="button"
+                    onClick={() => setSelectedQueryIdx(idx)}
+                    className={`relative px-4 py-1.5 rounded-full text-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3B82F6] ${
+                      active ? 'text-white font-medium' : 'text-[#94A3B8] hover:text-white'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="memory-recall-pill"
+                        aria-hidden="true"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-[#2563EB]"
+                      />
+                    )}
+                    <span className="relative z-10">
+                      {idx === 0 ? 'Deadline decision' : 'Action ownership'}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Person Asking */}
-            <div className="lg:col-span-5 space-y-2">
-              <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#94A3B8]">
-                Team Member Asks
-              </span>
-              <p className="font-heading text-xl sm:text-2xl font-medium text-[#F8FAFC] leading-snug">
-                “{activeRecall.query}”
-              </p>
-            </div>
-
-            {/* Response + Visual Trace Back to Original Conversation */}
-            <div className="lg:col-span-7 space-y-5 lg:border-l lg:border-white/[0.1] lg:pl-8">
-              <div className="space-y-2">
-                <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#38BDF8]">
-                  Talk2Me Response
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedQueryIdx}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+            >
+              {/* Person Asking */}
+              <div className="lg:col-span-5 space-y-2.5">
+                <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#94A3B8]">
+                  Team Member Asks
                 </span>
-                <p className="text-sm sm:text-base text-[#E2E8F0] leading-relaxed">
-                  {activeRecall.answer}
+                <p className="font-heading text-xl sm:text-2xl font-medium text-[#F8FAFC] leading-snug">
+                  “{activeRecall.query}”
                 </p>
               </div>
 
-              {/* Linked Original Conversation Citation */}
-              <div className="border-l-2 border-[#3B82F6] bg-[#091122] p-4 space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-                  <span className="text-[#38BDF8]">
-                    Original Conversation · {activeRecall.sourceMeeting}
+              {/* Response + Animated Trace Line Back to Original Conversation */}
+              <div className="relative lg:col-span-7 space-y-5 lg:pl-8">
+                <motion.div
+                  aria-hidden="true"
+                  initial={prefersReducedMotion ? { scaleY: 1 } : { scaleY: 0 }}
+                  animate={{ scaleY: 1 }}
+                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                  className="hidden lg:block absolute left-0 top-1 bottom-1 w-px origin-top bg-gradient-to-b from-[#3B82F6] via-[#38BDF8]/60 to-transparent"
+                />
+
+                <div className="space-y-2">
+                  <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#38BDF8]">
+                    Talk2Me Response
                   </span>
-                  <span className="text-[#94A3B8]">{activeRecall.sourceDate}</span>
+                  <p className="text-sm sm:text-base text-[#E2E8F0] leading-relaxed">
+                    {activeRecall.answer}
+                  </p>
                 </div>
-                <p className="text-xs sm:text-sm text-[#CBD5E1] italic leading-relaxed">
-                  {activeRecall.sourceQuote}
-                </p>
+
+                {/* Linked Original Conversation Citation */}
+                <div className="rounded-xl border border-[#3B82F6]/35 border-l-2 border-l-[#38BDF8] bg-[#091122] p-4 space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                    <span className="text-[#38BDF8]">
+                      Original Conversation · {activeRecall.sourceMeeting}
+                    </span>
+                    <span className="text-[#94A3B8]">{activeRecall.sourceDate}</span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#CBD5E1] italic leading-relaxed">
+                    {activeRecall.sourceQuote}
+                  </p>
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
+            </motion.div>
+          </AnimatePresence>
+        </motion.div>
       </div>
     </section>
   );
