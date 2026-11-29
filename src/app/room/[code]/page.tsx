@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { LiveKitRoom, useTracks, RoomAudioRenderer, useRoomContext } from '@livekit/components-react';
 import { Track, LocalParticipant, RemoteParticipant, VideoPresets, RoomOptions } from 'livekit-client';
 import { useNetworkResilience, NetworkStatusIndicator } from '@/features/network-resilience';
-import { Loader2, Copy, Crown, LogIn, RotateCcw, Home, Video, VideoOff, Mic, MicOff, Eye, EyeOff, X, ChevronDown, Phone, MessageSquare, Shield, ShieldOff, Play, Square, RefreshCw, Building2, Sparkles, PictureInPicture2 } from 'lucide-react';
+import { Loader2, Copy, Crown, LogIn, RotateCcw, Home, Video, VideoOff, Mic, MicOff, Eye, EyeOff, X, ChevronDown, Phone, MessageSquare, Shield, ShieldOff, Play, Square, RefreshCw, Building2, Sparkles, PictureInPicture2, Volume2, MoreVertical } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import { RNNoiseTrackProcessor } from '@/lib/audio/rnnoise-processor';
@@ -23,6 +23,7 @@ import { ChatPanel } from '@/features/chat/chat-panel';
 import { useMeeting } from '@/features/meetings/hooks/useMeeting';
 import { useBackgroundResilience } from '@/features/meetings/hooks/useBackgroundResilience';
 import { usePictureInPicture } from '@/features/meetings/hooks/usePictureInPicture';
+import { useMediaDevices } from '@/features/meetings/hooks/useMediaDevices';
 import { Talk2MeMiniView } from '@/features/meetings/room/mini-meeting-pip';
 import { ParticipantVideo, ScreenShareView } from '@/features/meetings/room/video-track';
 import { RealTimeCaptionOverlay } from '@/features/meetings/room/real-time-caption-overlay';
@@ -47,11 +48,13 @@ const LIVEKIT_URL = process.env.NEXT_PUBLIC_LIVEKIT_URL || '';
 
 // ─── Pre-Join Lobby ──────────────────────────────────────────────────
 function PreJoinLobby({ 
+  code = '',
   onJoin, 
   onClose,
   defaultName = '', 
   isHost = false 
 }: { 
+  code?: string;
   onJoin: (name: string) => void, 
   onClose?: () => void,
   defaultName?: string, 
@@ -59,8 +62,23 @@ function PreJoinLobby({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const {
+    audioInputs,
+    audioOutputs,
+    videoInputs,
+    selectedAudioInput,
+    selectedAudioOutput,
+    selectedVideoInput,
+    setAudioInput,
+    setAudioOutput,
+    setVideoInput,
+  } = useMediaDevices();
   
+  const [otherWaysOpen, setOtherWaysOpen] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const [testDrawerOpen, setTestDrawerOpen] = useState(false);
+
   const getReturnUrl = useCallback(() => {
     const wsId = searchParams.get('workspaceId') || searchParams.get('ws') || (() => {
       try { return sessionStorage.getItem('t2_return_workspace_id') || localStorage.getItem('t2_active_workspace_v1') || null; } catch { return null; }
@@ -75,7 +93,7 @@ function PreJoinLobby({
     if (onClose) onClose();
     else router.push(getReturnUrl());
   };
-  const [name, setName] = useState(defaultName);
+  const [name, setName] = useState(defaultName || user?.user_metadata?.full_name || profile?.full_name || '');
   // Read initial mic/cam state from lobby prefs (persisted to localStorage)
   const [camOn, setCamOn] = useState(() => {
     try { return localStorage.getItem('t2_pref_cam') !== 'false'; } catch { return true; }
@@ -107,8 +125,6 @@ function PreJoinLobby({
   const testProcessorRef = useRef<RNNoiseTrackProcessor | null>(null);
   const testCtxRef = useRef<AudioContext | null>(null);
 
-
-
   // Persist cam/mic prefs whenever they change
   useEffect(() => {
     try { localStorage.setItem('t2_pref_cam', String(camOn)); } catch {}
@@ -126,6 +142,7 @@ function PreJoinLobby({
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ 
           audio: {
+            deviceId: selectedAudioInput ? { exact: selectedAudioInput } : undefined,
             echoCancellation: true,
             autoGainControl: true,
             noiseSuppression: !aiNoiseOn,
@@ -170,24 +187,20 @@ function PreJoinLobby({
         let smooth = 0;
         const tick = () => {
           if (!mounted || !analyserRef.current) return;
-          // use time-domain data for amplitude (RMS) — more sensitive for voice
           analyserRef.current.getByteTimeDomainData(data);
           let sumSq = 0;
           for (let i = 0; i < data.length; i++) {
-            const v = (data[i] - 128) / 128; // normalize to [-1,1]
+            const v = (data[i] - 128) / 128;
             sumSq += v * v;
           }
-          const rms = Math.sqrt(sumSq / data.length); // 0..1
-          // exponential smoothing to avoid jitter — make more responsive
+          const rms = Math.sqrt(sumSq / data.length);
           smooth = smooth * 0.6 + rms * 0.4;
-          // apply higher gain so speaking drives the meter into mid/high range
           const GAIN = 8;
           setAudioLevel(Math.min(1, smooth * GAIN));
           rafRef.current = requestAnimationFrame(tick);
         };
         tick();
       } catch (err) {
-        // ignore audio permission errors here — user can still join
         console.warn('Lobby audio preview error:', err);
       }
     }
@@ -217,7 +230,7 @@ function PreJoinLobby({
       }
       analyserRef.current = null;
     };
-  }, [micOn, aiNoiseOn]);
+  }, [micOn, aiNoiseOn, selectedAudioInput]);
 
   const startTestRecording = async () => {
     try {
@@ -330,238 +343,352 @@ function PreJoinLobby({
   // make speaking detection sensitive — lower threshold
   const isSpeaking = audioLevel > 0.03;
 
+  const handleJoinSubmit = () => {
+    const joinName = name.trim() || (isHost ? 'Host' : '');
+    if (!joinName) return;
+    try {
+      localStorage.setItem('t2_pref_mic', String(micOn));
+      localStorage.setItem('t2_pref_cam', String(camOn));
+      localStorage.setItem('t2_pref_ai_noise', String(aiNoiseOn));
+      if (name.trim()) localStorage.setItem('t2_display_name', name.trim());
+    } catch {}
+    onJoin(joinName);
+  };
+
+  const handleCopyInvite = async () => {
+    try {
+      const inviteUrl = window.location.href;
+      await navigator.clipboard.writeText(inviteUrl);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch {}
+  };
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background px-3 sm:px-6 py-6 relative overflow-y-auto">
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-4xl p-4 sm:p-6 rounded-[24px] glass-card border border-border relative overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8"
-      >
-        {/* Top-Right Close Button */}
-        <button
-          onClick={handleClose}
-          aria-label="Close meeting preview"
-          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-50 p-2 sm:p-2.5 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-300 dark:hover:bg-white/20 transition-all cursor-pointer shadow-md"
-          title="Close meeting preview"
-        >
-          <X className="size-4 sm:size-5" />
-        </button>
-        <div className={`relative rounded-2xl overflow-hidden h-56 sm:h-64 md:h-auto flex flex-col min-h-[260px] sm:min-h-[320px] border border-white/5 ${isSpeaking ? 'ring-4 ring-emerald-400/20 shadow-[0_0_40px_rgba(16,185,129,0.12)]' : ''}`}>
-          <CameraPreview camOn={camOn} />
-          {isSpeaking && (
-            <div className="absolute inset-0 pointer-events-none z-20 flex items-start justify-end p-4">
-              <div className="relative">
-                <span className="absolute -inset-2 rounded-full bg-emerald-400/10 animate-orb-pulse" />
-                <div className="relative px-3 py-1.5 rounded-full bg-black/50 backdrop-blur text-emerald-400 text-[11px] font-bold flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                  Live • Speaking
-                </div>
-              </div>
-            </div>
-          )}
-          <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between z-30">
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setCamOn(v => !v)}
-                aria-label="Toggle camera"
-                className={`px-3.5 py-2.5 rounded-full backdrop-blur text-white flex items-center gap-2 touch-manipulation text-sm font-bold transition-all ${
-                  camOn ? 'bg-black/50 hover:bg-black/70' : 'bg-bridge-cyan/80 hover:bg-bridge-cyan shadow-lg'
-                }`}
-              >
-                {camOn ? <Video className="size-4" /> : <VideoOff className="size-4" />}
-                <span className="text-xs hidden sm:inline">{camOn ? 'Video On' : 'Enable Camera'}</span>
-              </button>
-              <button
-                onClick={() => setMicOn(v => !v)}
-                aria-label="Toggle microphone"
-                className={`px-3.5 py-2.5 rounded-full backdrop-blur text-white flex items-center gap-2 touch-manipulation text-sm font-bold transition-all ${
-                  micOn ? 'bg-black/50 hover:bg-black/70' : 'bg-bridge-indigo/80 hover:bg-bridge-indigo shadow-lg'
-                }`}
-              >
-                {micOn ? <Mic className="size-4" /> : <MicOff className="size-4" />}
-                <span className="text-xs hidden sm:inline">{micOn ? 'Mic On' : 'Enable Mic'}</span>
-              </button>
-            </div>
-            
-            {micOn && (
-              <button
-                onClick={() => setAiNoiseOn(v => !v)}
-                aria-label="Toggle AI Noise Shield"
-                className={`px-3.5 py-2.5 rounded-full backdrop-blur text-white flex items-center gap-2 touch-manipulation text-sm font-bold transition-all ${
-                  aiNoiseOn 
-                    ? 'bg-gradient-to-r from-emerald-505 to-cyan-500 hover:opacity-95 shadow-lg shadow-emerald-500/25 border border-emerald-400/20 bg-emerald-500' 
-                    : 'bg-black/50 hover:bg-black/70'
-                }`}
-              >
-                {aiNoiseOn ? <Shield className="size-4 text-white animate-pulse" /> : <ShieldOff className="size-4 text-white/50" />}
-                <span className="text-xs">{aiNoiseOn ? 'AI Shield Active' : 'AI Shield Off'}</span>
-              </button>
-            )}
+    <div className="min-h-screen flex flex-col bg-background text-foreground relative overflow-y-auto select-none">
+      {/* ══ Google Meet Top Navigation Bar (Screenshot 3) ══ */}
+      <header className="w-full px-4 sm:px-8 py-3 sm:py-4 flex items-center justify-between border-b border-border/40 bg-background/80 backdrop-blur-md sticky top-0 z-50">
+        <div className="flex items-center gap-3">
+          <div className="size-10 rounded-2xl bg-[#1a73e8] flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+            <Video className="size-5" />
           </div>
-          <div className="absolute top-4 left-4 z-30">
-            <div className="px-3 py-1.5 rounded-full bg-black/40 text-white text-[10px] font-bold">Preview</div>
-          </div>
+          <span className="text-xl font-semibold tracking-tight text-foreground">Talk2Me</span>
         </div>
 
-        <div className="flex flex-col justify-center p-2">
-          <h2 className="text-2xl font-bold tracking-tight mb-2">Join Meeting</h2>
-          <p className="text-muted-foreground text-sm mb-4">{isHost ? "You're joining as the Host." : "Please enter your name to join."}</p>
-
-          <div className="mb-6 flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Lobby Audio Shield</span>
-              {aiNoiseOn && noiseReduction > 0 && isSpeaking ? (
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.9 }} 
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold flex items-center gap-1.5 shadow-sm"
-                >
-                  <Shield className="size-3 text-emerald-400" />
-                  <span>AI Denoising: {noiseReduction}%</span>
-                </motion.div>
-              ) : null}
+        <div className="flex items-center gap-3 sm:gap-4">
+          {user ? (
+            <div className="flex items-center gap-3">
+              <div className="hidden sm:flex flex-col text-right">
+                <span className="text-xs font-medium text-foreground">{user.email}</span>
+                <Link href="/auth" className="text-[11px] text-blue-500 hover:underline">
+                  Switch account
+                </Link>
+              </div>
+              <div className="size-9 rounded-full overflow-hidden border border-border bg-neutral-800 flex items-center justify-center text-white font-bold text-xs shadow-sm">
+                {profile?.avatar_url || user.user_metadata?.avatar_url ? (
+                  <img src={profile?.avatar_url || user.user_metadata?.avatar_url} alt="Profile" className="w-full h-full object-cover" />
+                ) : (
+                  (name || user.email || 'U').slice(0, 2).toUpperCase()
+                )}
+              </div>
             </div>
-            
-            <VoiceWaveVisualizer audioLevel={audioLevel} aiOn={aiNoiseOn} isSpeaking={isSpeaking} />
+          ) : (
+            <Link href="/auth" className="text-xs font-semibold px-4 py-2 rounded-full border border-border hover:bg-muted transition">
+              Sign In
+            </Link>
+          )}
+
+          <button
+            onClick={handleClose}
+            aria-label="Close meeting preview"
+            className="p-2 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition cursor-pointer"
+            title="Leave preview"
+          >
+            <X className="size-5" />
+          </button>
+        </div>
+      </header>
+
+      {/* ══ Google Meet Pre-Join Two-Column Content (Screenshot 3) ══ */}
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10">
+        <motion.div 
+          initial={{ opacity: 0, y: 15 }} 
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center"
+        >
+          {/* ── Left Column: Video Preview Card & Device Selectors ── */}
+          <div className="lg:col-span-7 flex flex-col items-center w-full">
+            {/* 16:9 Video Preview Container */}
+            <div className="w-full aspect-video rounded-3xl overflow-hidden relative shadow-2xl border border-border/50 bg-[#202124] flex items-center justify-center">
+              {/* Participant Name Overlay */}
+              <div className="absolute top-4 left-4 z-30 px-3.5 py-1.5 rounded-full bg-black/45 backdrop-blur-md text-white text-xs font-medium border border-white/5 shadow-sm">
+                {name || 'You'}
+              </div>
+
+              {/* Three dots options */}
+              <button
+                type="button"
+                onClick={() => setTestDrawerOpen(v => !v)}
+                className="absolute top-4 right-4 z-30 size-9 rounded-full bg-black/45 backdrop-blur-md text-white/80 hover:text-white flex items-center justify-center cursor-pointer transition border border-white/5 shadow-sm"
+                title="Audio settings and mic check"
+              >
+                <MoreVertical className="size-4" />
+              </button>
+
+              {/* Live Preview / Avatar */}
+              <CameraPreview 
+                camOn={camOn} 
+                deviceId={selectedVideoInput}
+                avatarUrl={profile?.avatar_url || (user?.user_metadata?.avatar_url as string) || (user?.user_metadata?.picture as string) || null}
+                name={name || 'You'}
+                isSpeaking={isSpeaking}
+              />
+
+              {/* Bottom Floating Control Pill (Mic, Cam, Effects) */}
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 bg-black/55 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/10 shadow-xl">
+                {/* Mic button */}
+                <button
+                  type="button"
+                  onClick={() => setMicOn(v => !v)}
+                  title={micOn ? "Turn off microphone" : "Turn on microphone"}
+                  aria-label={micOn ? "Mute Microphone" : "Unmute Microphone"}
+                  className={`size-11 rounded-full flex items-center justify-center transition shadow-md cursor-pointer ${
+                    micOn ? 'bg-[#3c4043] text-white hover:bg-[#4a4e52]' : 'bg-[#ea4335] text-white hover:bg-[#d93025]'
+                  }`}
+                >
+                  {micOn ? <Mic className="size-5" /> : <MicOff className="size-5" />}
+                </button>
+
+                {/* Cam button */}
+                <button
+                  type="button"
+                  onClick={() => setCamOn(v => !v)}
+                  title={camOn ? "Turn off camera" : "Turn on camera"}
+                  aria-label={camOn ? "Disable Camera" : "Enable Camera"}
+                  className={`size-11 rounded-full flex items-center justify-center transition shadow-md cursor-pointer ${
+                    camOn ? 'bg-[#3c4043] text-white hover:bg-[#4a4e52]' : 'bg-[#ea4335] text-white hover:bg-[#d93025]'
+                  }`}
+                >
+                  {camOn ? <Video className="size-5" /> : <VideoOff className="size-5" />}
+                </button>
+
+                {/* AI Voice Isolation / Visual Effects */}
+                <button
+                  type="button"
+                  onClick={() => setAiNoiseOn(v => !v)}
+                  title={aiNoiseOn ? "AI Voice Shield Active" : "Enable AI Voice Shield"}
+                  aria-label="Toggle AI Noise Shield"
+                  className={`size-11 rounded-full flex items-center justify-center transition shadow-md cursor-pointer ${
+                    aiNoiseOn ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-600/30' : 'bg-[#3c4043] text-white hover:bg-[#4a4e52]'
+                  }`}
+                >
+                  {aiNoiseOn ? <Shield className="size-5 text-white animate-pulse" /> : <Sparkles className="size-5 text-white/70" />}
+                </button>
+              </div>
+            </div>
+
+            {/* Device Dropdown Selectors Row (Directly below preview, Screenshot 3) */}
+            <div className="w-full mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {/* Mic Dropdown */}
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-border bg-card text-xs font-medium text-foreground relative shadow-sm">
+                <Mic className="size-3.5 text-muted-foreground shrink-0" />
+                <select
+                  value={selectedAudioInput}
+                  onChange={e => setAudioInput(e.target.value)}
+                  className="bg-transparent truncate text-xs outline-none w-full cursor-pointer pr-4"
+                  title="Microphone input"
+                >
+                  {audioInputs.length > 0 ? (
+                    audioInputs.map(d => (
+                      <option key={d.deviceId} value={d.deviceId} className="bg-popover text-popover-foreground">
+                        {d.label}
+                      </option>
+                    ))
+                  ) : (
+                    <option value="" className="bg-popover text-popover-foreground">Default Microphone</option>
+                  )}
+                </select>
+              </div>
+
+              {/* Speaker Dropdown */}
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-border bg-card text-xs font-medium text-foreground relative shadow-sm">
+                <Volume2 className="size-3.5 text-muted-foreground shrink-0" />
+                <select
+                  value={selectedAudioOutput}
+                  onChange={e => setAudioOutput(e.target.value)}
+                  className="bg-transparent truncate text-xs outline-none w-full cursor-pointer pr-4"
+                  title="Audio output"
+                >
+                  {audioOutputs.length > 0 ? (
+                    audioOutputs.map(d => (
+                      <option key={d.deviceId} value={d.deviceId} className="bg-popover text-popover-foreground">
+                        {d.label}
+                      </option>
+                    ))
+                  ) : (
+                    <option value="" className="bg-popover text-popover-foreground">Default Speaker</option>
+                  )}
+                </select>
+              </div>
+
+              {/* Camera Dropdown */}
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-border bg-card text-xs font-medium text-foreground relative shadow-sm">
+                <Video className="size-3.5 text-muted-foreground shrink-0" />
+                <select
+                  value={selectedVideoInput}
+                  onChange={e => setVideoInput(e.target.value)}
+                  className="bg-transparent truncate text-xs outline-none w-full cursor-pointer pr-4"
+                  title="Camera device"
+                >
+                  {videoInputs.length > 0 ? (
+                    videoInputs.map(d => (
+                      <option key={d.deviceId} value={d.deviceId} className="bg-popover text-popover-foreground">
+                        {d.label}
+                      </option>
+                    ))
+                  ) : (
+                    <option value="" className="bg-popover text-popover-foreground">Default Camera</option>
+                  )}
+                </select>
+              </div>
+            </div>
           </div>
 
-          {/* Interactive AI Mic Check Widget */}
-          <div className="mb-6 p-4 rounded-2xl bg-card border border-border relative overflow-hidden">
-            <div className="absolute -right-6 -bottom-6 size-24 rounded-full bg-bridge-indigo/5 blur-xl pointer-events-none" />
-            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#6366f1]" />
-              AI Mic Test Drive
-            </h3>
-            
-            {!recordedBuffer && !isRecording ? (
-              <div className="flex flex-col gap-2">
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Record a short clip to hear exactly how the AI Voice Isolation cleans your voice.
-                </p>
+          {/* ── Right Column: Ready to Join & Actions (Screenshot 3) ── */}
+          <div className="lg:col-span-5 flex flex-col justify-center items-center lg:items-start w-full max-w-md mx-auto lg:mx-0">
+            <h1 className="text-3xl font-medium tracking-tight text-foreground mb-2 text-center lg:text-left">
+              Ready to join?
+            </h1>
+            <p className="text-sm text-muted-foreground mb-1 text-center lg:text-left">
+              {isHost ? "You're joining as the host" : "No one else is here"}
+            </p>
+            <p className="text-xs font-medium text-rose-500 dark:text-rose-400 mb-6 text-center lg:text-left">
+              This call is open to anyone
+            </p>
+
+            {/* Display Name Input */}
+            <div className="w-full mb-4">
+              {!isHost ? (
+                <input
+                  autoFocus
+                  type="text"
+                  placeholder="Your name"
+                  value={name}
+                  onChange={e => setName(e.target.value)}
+                  className="w-full h-12 px-4 rounded-xl border border-input bg-card text-foreground focus:ring-2 focus:ring-[#1a73e8] outline-none text-sm font-medium transition shadow-sm text-center lg:text-left placeholder:text-muted-foreground/60"
+                  maxLength={30}
+                />
+              ) : (
+                <div className="w-full h-12 px-4 flex items-center justify-center lg:justify-start rounded-xl border border-border bg-muted/30 text-sm font-semibold text-foreground truncate shadow-sm">
+                  {name || "Host"}
+                </div>
+              )}
+            </div>
+
+            {/* Google Meet Signature Blue "Join now" Button */}
+            <button
+              onClick={handleJoinSubmit}
+              disabled={!name.trim() && !isHost}
+              className="w-full h-12 rounded-full font-medium text-base text-white bg-[#1a73e8] hover:bg-[#1557b0] active:scale-[0.98] transition-all shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed mb-3 flex items-center justify-center"
+            >
+              Join now
+            </button>
+
+            {/* Other ways to join dropdown */}
+            <div className="w-full relative mb-6">
+              <button
+                type="button"
+                onClick={() => setOtherWaysOpen(v => !v)}
+                className="w-full h-10 rounded-full border border-border hover:bg-muted text-foreground text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer"
+              >
+                <span>Other ways to join</span>
+                <ChevronDown className={`size-3.5 text-muted-foreground transition-transform ${otherWaysOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {otherWaysOpen && (
+                <div className="absolute top-12 left-0 right-0 p-2 bg-card border border-border rounded-2xl shadow-xl z-50 flex flex-col gap-1 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCamOn(false);
+                      setOtherWaysOpen(false);
+                      handleJoinSubmit();
+                    }}
+                    className="w-full text-left px-3 py-2 rounded-xl hover:bg-muted flex items-center gap-2 cursor-pointer"
+                  >
+                    <Phone className="size-3.5 text-muted-foreground" />
+                    <span>Join with audio only (phone/bandwidth save)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCopyInvite}
+                    className="w-full text-left px-3 py-2 rounded-xl hover:bg-muted flex items-center gap-2 cursor-pointer"
+                  >
+                    <Copy className="size-3.5 text-muted-foreground" />
+                    <span>{linkCopied ? "Invite link copied!" : "Copy invite link"}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Collapsible Audio Isolation Check Drawer */}
+            <div className="w-full p-4 rounded-2xl bg-card border border-border relative overflow-hidden shadow-sm">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+                  <Shield className="size-3.5 text-emerald-500" />
+                  AI Voice Isolation Test
+                </span>
+                {aiNoiseOn && noiseReduction > 0 && isSpeaking ? (
+                  <span className="text-[10px] font-bold text-emerald-500 px-2 py-0.5 rounded-full bg-emerald-500/10">
+                    {noiseReduction}% cleaned
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="mb-3">
+                <VoiceWaveVisualizer audioLevel={audioLevel} aiOn={aiNoiseOn} isSpeaking={isSpeaking} />
+              </div>
+
+              {!recordedBuffer && !isRecording ? (
                 <button
                   type="button"
                   onClick={startTestRecording}
-                  className="mt-1.5 w-full py-2.5 rounded-xl border border-dashed border-bridge-indigo/40 hover:border-bridge-indigo hover:bg-bridge-indigo/5 text-bridge-indigo text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-2 rounded-xl border border-dashed border-border hover:border-foreground/30 hover:bg-muted/50 text-foreground text-xs font-semibold transition flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Mic className="size-3.5" />
-                  Record 5s Sample
+                  Record 5s Voice Sample
                 </button>
-              </div>
-            ) : isRecording ? (
-              <div className="flex flex-col items-center justify-center py-2.5 gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="size-2.5 rounded-full bg-red-500 animate-ping" />
-                  <span className="text-xs font-bold text-red-500">Recording... Speak now</span>
+              ) : isRecording ? (
+                <div className="flex items-center justify-center py-2 gap-2 text-xs font-bold text-rose-500">
+                  <span className="size-2 rounded-full bg-rose-500 animate-ping" />
+                  Recording... speak now ({recordingCountdown}s)
                 </div>
-                <div className="text-2xl font-mono font-bold text-foreground">{recordingCountdown}s</div>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-4">
+              ) : (
+                <div className="flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={playTestSample}
-                    className={`flex-1 py-2.5 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer ${
-                      isPlayingTest ? 'bg-red-500 hover:bg-red-600' : 'bg-[#4f46e5] hover:bg-[#4f46e5]/90'
+                    className={`flex-1 py-2 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer ${
+                      isPlayingTest ? 'bg-rose-500 hover:bg-rose-600' : 'bg-[#1a73e8] hover:bg-[#1557b0]'
                     }`}
                   >
-                    {isPlayingTest ? (
-                      <>
-                        <Square className="size-3.5 fill-white" />
-                        Stop Playback
-                      </>
-                    ) : (
-                      <>
-                        <Play className="size-3.5 fill-white" />
-                        Listen To Sample
-                      </>
-                    )}
+                    {isPlayingTest ? <Square className="size-3 fill-white" /> : <Play className="size-3 fill-white" />}
+                    <span>{isPlayingTest ? 'Stop' : 'Play Sample'}</span>
                   </button>
-                  
                   <button
                     type="button"
                     onClick={startTestRecording}
-                    title="Retake recording"
-                    disabled={isPlayingTest}
-                    className="p-2.5 rounded-xl border border-border hover:bg-muted text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent transition-all cursor-pointer"
+                    title="Retake sample"
+                    className="p-2 rounded-xl border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition cursor-pointer"
                   >
                     <RefreshCw className="size-3.5" />
                   </button>
                 </div>
-                
-                <div className="flex items-center justify-between p-2 rounded-xl bg-muted/50 border border-border/50">
-                  <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
-                    {testAiOn ? (
-                      <Shield className="size-3 text-emerald-400 fill-emerald-400/10" />
-                    ) : (
-                      <ShieldOff className="size-3 text-white/40" />
-                    )}
-                    AI Voice Isolation
-                  </span>
-                  
-                  <div className="flex items-center gap-1 bg-[#121417] p-0.5 rounded-lg border border-white/5">
-                    <button
-                      type="button"
-                      onClick={() => toggleTestAi(false)}
-                      className={`px-2.5 py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer ${
-                        !testAiOn ? 'bg-white/10 text-white font-bold' : 'text-white/40 hover:text-white/70'
-                      }`}
-                    >
-                      Raw
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleTestAi(true)}
-                      className={`px-2.5 py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer ${
-                        testAiOn ? 'bg-emerald-500 text-white font-bold shadow-md shadow-emerald-500/10' : 'text-white/40 hover:text-white/70'
-                      }`}
-                    >
-                      AI Active
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
-
-          <form onSubmit={e => {
-            e.preventDefault();
-            const joinName = name.trim() || (isHost ? 'Host' : '');
-            if (!joinName) return;
-            // Persist final prefs so the room starts with the correct state
-            try {
-              localStorage.setItem('t2_pref_mic', String(micOn));
-              localStorage.setItem('t2_pref_cam', String(camOn));
-              localStorage.setItem('t2_pref_ai_noise', String(aiNoiseOn));
-              if (name.trim()) localStorage.setItem('t2_display_name', name.trim());
-            } catch {}
-            onJoin(joinName);
-          }} className="flex flex-col gap-4 relative z-40">
-            {!isHost ? (
-              <input
-                autoFocus
-                type="text"
-                placeholder="Your name"
-                value={name}
-                onChange={e => setName(e.target.value)}
-                className="w-full h-14 px-4 text-center rounded-2xl bg-muted/50 border border-border focus:ring-2 focus:ring-bridge-cyan outline-none transition-all placeholder:text-muted-foreground/50 font-medium"
-                maxLength={30}
-              />
-            ) : (
-              <div className="w-full h-14 px-4 flex items-center justify-center rounded-2xl bg-muted/50 border border-border font-bold text-foreground truncate">
-                {name || "Host"}
-              </div>
-            )}
-            <button
-              disabled={!name.trim() && !isHost}
-              type="submit"
-              className="w-full h-14 rounded-2xl font-bold text-white shadow-bridge-sm transition-all hover:scale-[0.98] disabled:hover:scale-100 disabled:opacity-50 z-50 bg-gradient-to-br from-bridge-indigo to-bridge-cyan ring-1 ring-white/10"
-              style={{ backgroundColor: '#4f46e5' }}
-            >
-              Ready to Join
-            </button>
-          </form>
-        </div>
-      </motion.div>
+        </motion.div>
+      </div>
     </div>
   );
 }
@@ -949,21 +1076,20 @@ function HidableSelfView({
 }) {
   const [hidden, setHidden] = useState(false);
 
-  // On mobile the dock is ~108px tall; add 12px margin. On desktop ~80px.
-  // Use a CSS calc so it works across device sizes.
+  // Google Meet 16:9 floating self-view in the bottom right corner
   const pipStyle: React.CSSProperties = {
     position: absolute ? 'absolute' : 'fixed',
-    right: 12,
-    bottom: controlsVisible ? 'calc(var(--dock-h, 120px) + 8px)' : '16px',
-    width: 'clamp(100px, 22vw, 160px)',
-    height: 'clamp(130px, 28vw, 210px)',
+    right: 16,
+    bottom: controlsVisible ? 'calc(var(--dock-h, 72px) + 16px)' : '16px',
+    width: 'clamp(170px, 22vw, 260px)',
+    aspectRatio: '16/9',
     zIndex: absolute ? 40 : 60,
     transition: 'bottom 0.3s ease-in-out, opacity 0.3s ease-in-out',
   };
   const miniStyle: React.CSSProperties = {
     position: absolute ? 'absolute' : 'fixed',
-    right: 12,
-    bottom: controlsVisible ? 'calc(var(--dock-h, 120px) + 8px)' : '16px',
+    right: 16,
+    bottom: controlsVisible ? 'calc(var(--dock-h, 72px) + 16px)' : '16px',
     zIndex: absolute ? 40 : 60,
     transition: 'bottom 0.3s ease-in-out, opacity 0.3s ease-in-out',
   };
@@ -990,7 +1116,7 @@ function HidableSelfView({
           variants={containerVariants}
           transition={{ type: 'spring', stiffness: 300, damping: 28 }}
           style={pipStyle}
-          className="rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10 bg-slate-900 cursor-grab active:cursor-grabbing touch-none select-none"
+          className="rounded-2xl overflow-hidden shadow-2xl ring-2 ring-[#8c6b47]/60 bg-[#5c442c] cursor-grab active:cursor-grabbing touch-none select-none"
           drag
           dragConstraints={dragConstraints}
           dragMomentum={false}
@@ -1622,7 +1748,7 @@ function RoomContent({
   };
   const topbar = (
     <div className={`transition-transform duration-300 ${showTopbar && controlsVisible ? 'translate-y-0' : '-translate-y-full'}`}>
-      <div className="px-3 sm:px-5 h-14 flex items-center justify-between border-b border-white/5 bg-[#181b20]/95 backdrop-blur-xl relative z-40">
+      <div className="px-3 sm:px-5 h-14 flex items-center justify-between bg-gradient-to-b from-black/60 via-black/30 to-transparent relative z-40 select-none">
 
         {/* Left — Logo + (on desktop) room title + timer */}
         <div className="flex items-center gap-2.5">
@@ -2011,6 +2137,11 @@ function RoomContent({
     </div>
   );
 
+  // Remote participants list
+  const remoteParticipants = participants.filter(p => !(p instanceof LocalParticipant));
+  // In a 1-person call, solitary participant is local participant
+  const isAloneInMeeting = participants.length <= 1;
+
   const mainStage = isDeafMode && roomMode === 'call' ? (
     <AiSignerView currentCaption={captions[captions.length - 1]?.content} />
   ) : roomMode === 'onthego' ? onTheGoStage : hasScreenShare ? (
@@ -2020,32 +2151,133 @@ function RoomContent({
         <HidableSelfView participant={localParticipant} absolute raised={!!raisedHands[localParticipant.identity]} reactions={reactions.filter(r => r.sender_id === localParticipant.identity)} dragConstraints={selfViewConstraintsRef} controlsVisible={controlsVisible} />
       )}
     </div>
-  ) : (
-    <div ref={selfViewConstraintsRef} className="relative flex-1 w-full h-full min-h-0">
-      <div className="w-full h-full overflow-hidden bg-slate-950">
-        {activeSpeaker ? (
-          <ParticipantVideo participant={activeSpeaker} source={Track.Source.Camera} className="w-full h-full" raised={!!raisedHands[activeSpeaker.identity]} reactions={reactions.filter(r => r.sender_id === activeSpeaker.identity)} isMain={true} />
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-4 text-muted-foreground">
-            <div className="size-24 rounded-full bg-gradient-to-br from-bridge-indigo/20 to-bridge-cyan/20 grid place-items-center ring-1 ring-bridge-cyan/20">
-              <span className="text-4xl">👋</span>
-            </div>
-            <p className="text-sm font-medium">
-              {isHost ? 'Waiting for participants to join...' : 'Connecting to the room...'}
-            </p>
-            {isHost && (
-              <button onClick={shareRoom} className="text-[10px] font-black uppercase tracking-wider text-bridge-indigo flex items-center gap-1.5 px-4 py-2 rounded-xl bg-bridge-indigo/10 hover:bg-bridge-indigo/20 transition">
-                <Copy className="size-3.5" /> {codeCopied ? 'Copied!' : 'Copy invite link'}
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-      {/* Self-view PiP (only in grid view) */}
-      {localParticipant && viewMode !== 'focus' && (
-        <HidableSelfView participant={localParticipant} absolute raised={!!raisedHands[localParticipant.identity]} reactions={reactions.filter(r => r.sender_id === localParticipant.identity)} dragConstraints={selfViewConstraintsRef} controlsVisible={controlsVisible} />
+  ) : isAloneInMeeting && localParticipant ? (
+    /* ── 1 PARTICIPANT: Full screen video area without padding ── */
+    <div ref={selfViewConstraintsRef} className="relative flex-1 w-full h-full min-h-0 flex items-center justify-center">
+      <ParticipantVideo 
+        participant={localParticipant} 
+        source={Track.Source.Camera} 
+        className="w-full h-full rounded-none" 
+        mirrored 
+        raised={!!raisedHands[localParticipant.identity]} 
+        reactions={reactions.filter(r => r.sender_id === localParticipant.identity)} 
+        isMain={true} 
+      />
+      {/* Subtle top banner if host is waiting for others */}
+      {isHost && (
+        <div className="absolute top-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-xs text-white/90 shadow-lg pointer-events-auto">
+          <span>You&apos;re the only one here</span>
+          <span className="text-white/30">•</span>
+          <button 
+            onClick={shareRoom} 
+            className="text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+          >
+            <Copy className="size-3" />
+            {codeCopied ? 'Copied' : 'Share link'}
+          </button>
+        </div>
       )}
     </div>
+  ) : participants.length === 2 && localParticipant ? (
+    /* ── 2 PARTICIPANTS: Remote participant takes full video screen without padding; local floats in PiP ── */
+    <div ref={selfViewConstraintsRef} className="relative flex-1 w-full h-full min-h-0 flex items-center justify-center">
+      {remoteParticipants[0] ? (
+        <ParticipantVideo 
+          participant={remoteParticipants[0]} 
+          source={Track.Source.Camera} 
+          className="w-full h-full rounded-none" 
+          raised={!!raisedHands[remoteParticipants[0].identity]} 
+          reactions={reactions.filter(r => r.sender_id === remoteParticipants[0].identity)} 
+          isMain={true} 
+        />
+      ) : activeSpeaker ? (
+        <ParticipantVideo 
+          participant={activeSpeaker} 
+          source={Track.Source.Camera} 
+          className="w-full h-full rounded-none" 
+          raised={!!raisedHands[activeSpeaker.identity]} 
+          reactions={reactions.filter(r => r.sender_id === activeSpeaker.identity)} 
+          isMain={true} 
+        />
+      ) : null}
+      {/* Local participant floating in 16:9 bottom-right PiP */}
+      <HidableSelfView 
+        participant={localParticipant} 
+        absolute 
+        raised={!!raisedHands[localParticipant.identity]} 
+        reactions={reactions.filter(r => r.sender_id === localParticipant.identity)} 
+        dragConstraints={selfViewConstraintsRef} 
+        controlsVisible={controlsVisible} 
+      />
+    </div>
+  ) : (
+    /* ── 3+ PARTICIPANTS: Full screen video stage with active speaker in the center ── */
+    (() => {
+      // Order participants so the active speaker is in the center
+      const speaker = activeSpeaker || participants[0];
+      const others = participants.filter(p => p.identity !== speaker?.identity);
+      const half = Math.floor(others.length / 2);
+      // Place half of the other participants before, active speaker in the middle, and the rest after
+      const centeredParticipants = [
+        ...others.slice(0, half),
+        speaker,
+        ...others.slice(half),
+      ].filter(Boolean) as (RemoteParticipant | LocalParticipant)[];
+
+      return (
+        <div ref={selfViewConstraintsRef} className="relative flex-1 w-full h-full min-h-0">
+          {viewMode === 'speaker' && activeSpeaker ? (
+            <div className="w-full h-full flex flex-col sm:flex-row">
+              <div className="flex-1 relative">
+                <ParticipantVideo 
+                  participant={activeSpeaker} 
+                  source={Track.Source.Camera} 
+                  className="w-full h-full rounded-none" 
+                  raised={!!raisedHands[activeSpeaker.identity]} 
+                  reactions={reactions.filter(r => r.sender_id === activeSpeaker.identity)} 
+                  isMain={true} 
+                />
+              </div>
+              <div className="w-full sm:w-48 md:w-60 flex sm:flex-col gap-1 overflow-x-auto sm:overflow-y-auto no-scrollbar shrink-0 bg-black/40">
+                {participants.filter(p => p.identity !== activeSpeaker.identity).map(p => (
+                  <div key={p.identity} className="aspect-video w-36 sm:w-full shrink-0 overflow-hidden">
+                    <ParticipantVideo 
+                      participant={p} 
+                      source={Track.Source.Camera} 
+                      className="w-full h-full rounded-none text-xs" 
+                      raised={!!raisedHands[p.identity]} 
+                      reactions={reactions.filter(r => r.sender_id === p.identity)} 
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            /* Responsive edge-to-edge participant cards grid with 0 padding */
+            <div className={`w-full h-full grid gap-1 place-items-stretch items-center justify-center ${
+              centeredParticipants.length <= 4
+                ? 'grid-cols-2 md:grid-cols-4 auto-rows-fr'
+                : centeredParticipants.length <= 6
+                ? 'grid-cols-2 sm:grid-cols-3 auto-rows-fr'
+                : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 auto-rows-fr'
+            }`}>
+              {centeredParticipants.map(p => (
+                <div key={p.identity} className="w-full h-full overflow-hidden">
+                  <ParticipantVideo 
+                    participant={p} 
+                    source={Track.Source.Camera} 
+                    className="w-full h-full rounded-none" 
+                    mirrored={p instanceof LocalParticipant} 
+                    raised={!!raisedHands[p.identity]} 
+                    reactions={reactions.filter(r => r.sender_id === p.identity)} 
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    })()
   );
 
   if (!isAdmitted) {
@@ -2674,6 +2906,7 @@ function RoomPageInner() {
   // Pre-Join Lobby Screen
   if (showPreJoin) {
     return <PreJoinLobby 
+      code={code}
       isHost={isHost} 
       defaultName={user?.email?.split('@')[0]} 
       onJoin={(name) => { hasFetchedToken.current = true; fetchToken(name || 'Host'); }} 

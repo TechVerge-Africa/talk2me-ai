@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/features/auth/use-auth";
 import { supabase } from "@/services/supabase/client";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { MarketingNavbar } from "@/components/marketing/MarketingNavbar";
 
 const NAV_ITEMS = [
   { label: "Product",      href: "/#product" },
@@ -255,6 +256,10 @@ export function Navbar() {
   // This return must come AFTER all hooks above
   const isExcluded = pathname?.startsWith('/room/') || pathname?.startsWith('/dashboard') || pathname?.startsWith('/auth') || pathname?.startsWith('/join') || pathname?.startsWith('/create');
   if (isExcluded) return null;
+
+  if (pathname === '/') {
+    return <MarketingNavbar />;
+  }
 
   return (
     <>
