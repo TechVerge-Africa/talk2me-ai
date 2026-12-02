@@ -13,13 +13,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Talk2Me — Intelligent Communication Infrastructure",
+  title: "LUUM — Intelligent Communication Infrastructure",
   description:
     "We are building intelligent communication infrastructure that adapts to networks, understands people and remembers what matters.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Talk2Me",
+    title: "LUUM",
   },
   formatDetection: {
     telephone: false,

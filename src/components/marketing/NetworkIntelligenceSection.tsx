@@ -122,7 +122,7 @@ export function NetworkIntelligenceSection() {
 
           <div className="lg:col-span-5">
             <p className="text-base sm:text-lg text-[#94A3B8] leading-relaxed text-pretty">
-              Connectivity isn&apos;t always stable. Talk2Me is designed to respond to changing network conditions, prioritising what matters and helping conversations recover when connections become unreliable.
+              Connectivity isn&apos;t always stable. LUUM is designed to respond to changing network conditions, prioritising what matters and helping conversations recover when connections become unreliable.
             </p>
           </div>
         </motion.div>
@@ -215,7 +215,7 @@ export function NetworkIntelligenceSection() {
         >
           <Image
             src="/images/cinematic/network-call.jpg"
-            alt="A colleague speaking on a video call as Talk2Me adapts smoothly to changing network conditions"
+            alt="A colleague speaking on a video call as LUUM adapts smoothly to changing network conditions"
             fill
             sizes="(max-width: 1360px) 100vw, 1360px"
             className={`object-cover object-[42%_24%] origin-top-left transition-all duration-1000 ease-out ${activePhase.imageFilterClass}`}

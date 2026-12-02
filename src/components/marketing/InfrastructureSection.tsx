@@ -35,7 +35,7 @@ export function InfrastructureSection() {
             Communication infrastructure that belongs where you need it.
           </h2>
           <p className="text-base sm:text-lg text-[#94A3B8] leading-relaxed text-pretty">
-            Every organisation is different. Talk2Me is being designed to support managed deployments and self-hosted environments, giving organisations greater control over their communication infrastructure and data.
+            Every organisation is different. LUUM is being designed to support managed deployments and self-hosted environments, giving organisations greater control over their communication infrastructure and data.
           </p>
         </motion.div>
 
@@ -87,8 +87,8 @@ export function InfrastructureSection() {
                   </p>
                   <p className="text-sm sm:text-base text-[#E2E8F0] leading-relaxed">
                     {selectedMode === 'self-hosted'
-                      ? 'Host Talk2Me within your own environment to keep conversations and institutional knowledge where your policies require.'
-                      : 'Start immediately on managed infrastructure operated and maintained by Talk2Me.'}
+                      ? 'Host LUUM within your own environment to keep conversations and institutional knowledge where your policies require.'
+                      : 'Start immediately on managed infrastructure operated and maintained by LUUM.'}
                   </p>
                 </motion.div>
               </AnimatePresence>
@@ -109,9 +109,9 @@ export function InfrastructureSection() {
 
             {/* Clean Animated SVG Circuit + Branch Cards */}
             <div className="my-10 flex flex-col items-center w-full">
-              {/* Root Node: TALK2ME */}
+              {/* Root Node: LUUM */}
               <div className="px-7 py-2.5 rounded-lg border border-white/25 bg-[#0B1222] text-xs font-mono font-semibold tracking-[0.24em] text-[#F8FAFC] shadow-[0_0_24px_rgba(56,189,248,0.12)]">
-                TALK2ME
+                LUUM
               </div>
 
               {/* Animated SVG Branch Connector */}

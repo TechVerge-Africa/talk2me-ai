@@ -93,7 +93,7 @@ export function PlatformSection() {
             href="/auth"
             className="self-start lg:self-auto group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-sm font-medium text-[#E2E8F0] hover:text-white transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3B82F6]"
           >
-            <span>Open Talk2Me Workspace</span>
+            <span>Open LUUM Workspace</span>
             <ArrowRight
               aria-hidden="true"
               className="size-4 text-[#38BDF8] transition-transform group-hover:translate-x-0.5"
@@ -104,7 +104,7 @@ export function PlatformSection() {
         {/* Three Perspectives Selector: MEET · CONTINUE · RECALL */}
         <div
           role="tablist"
-          aria-label="Talk2Me platform perspectives"
+          aria-label="LUUM platform perspectives"
           className="grid grid-cols-1 md:grid-cols-3 border-y border-white/[0.1]"
         >
           {PERSPECTIVES.map((item) => {
@@ -386,7 +386,7 @@ export function PlatformSection() {
                       { label: 'Action Boards', icon: LayoutGrid, active: false },
                       { label: 'Channel Chat', icon: MessageSquare, active: true },
                       { label: 'Visual Canvas', icon: Layout, active: false },
-                      { label: 'Talk2Me AI', icon: Sparkles, active: false, pro: true },
+                      { label: 'LUUM AI', icon: Sparkles, active: false, pro: true },
                     ].map((nav) => {
                       const Icon = nav.icon;
                       return (
@@ -457,7 +457,7 @@ export function PlatformSection() {
 
                         <div className="space-y-1">
                           <div className="flex items-center gap-2 text-[11px]">
-                            <span className="font-bold text-cyan-300">Talk2Me AI</span>
+                            <span className="font-bold text-cyan-300">LUUM AI</span>
                             <span className="font-mono text-slate-500">14:28</span>
                           </div>
                           <div className="relative rounded-2xl bg-cyan-950/35 border border-cyan-500/30 p-3.5 text-xs text-cyan-50 leading-relaxed">
@@ -547,7 +547,7 @@ export function PlatformSection() {
                     <div>
                       <div className="flex items-center gap-2 text-lg font-extrabold text-white">
                         <Sparkles aria-hidden="true" className="size-5 text-[#3B82F6]" />
-                        <span>Talk2Me AI Assistant</span>
+                        <span>LUUM AI Assistant</span>
                       </div>
                       <p className="text-xs text-slate-400 mt-1">
                         Ask questions across past meetings, decisions, and shared team knowledge.
@@ -564,7 +564,7 @@ export function PlatformSection() {
 
                       <div className="flex flex-col items-start">
                         <span className="text-[11px] font-bold text-cyan-400 mb-1">
-                          Talk2Me AI · 09:14
+                          LUUM AI · 09:14
                         </span>
                         <div className="rounded-2xl bg-cyan-950/40 border border-cyan-500/30 text-cyan-50 p-4 text-xs sm:text-sm leading-relaxed max-w-xl space-y-2">
                           <p>

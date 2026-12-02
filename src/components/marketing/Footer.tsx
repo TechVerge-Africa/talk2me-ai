@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { LuumLogo } from './LuumLogo';
 
 const FOOTER_COLUMNS = [
   {
@@ -49,14 +49,8 @@ export function Footer() {
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-14 border-b border-white/[0.08]">
           <div className="lg:col-span-4 space-y-4">
-            <Link href="/" className="inline-flex items-center">
-              <Image
-                src="/assets/logo-dark.png"
-                alt="Talk2Me"
-                width={140}
-                height={36}
-                className="h-8 sm:h-9 w-auto object-contain"
-              />
+            <Link href="/" aria-label="LUUM Home" className="inline-flex items-center">
+              <LuumLogo size="md" />
             </Link>
             <p className="text-sm text-[#94A3B8] leading-relaxed max-w-xs">
               Intelligent communication infrastructure that adapts to networks, understands people and remembers what matters.
@@ -87,7 +81,7 @@ export function Footer() {
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#94A3B8]">
-          <p>© {new Date().getFullYear()} Talk2Me. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} LUUM. All rights reserved.</p>
           <p className="font-mono text-[11px] tracking-wide">
             Adaptive Networks · Natural Speech · Persistent Memory
           </p>

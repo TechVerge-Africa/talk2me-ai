@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   AnimatePresence,
   motion,
@@ -12,6 +11,7 @@ import {
 } from 'framer-motion';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { useAuth } from '@/features/auth/use-auth';
+import { LuumLogo } from './LuumLogo';
 
 const NAV_LINKS = [
   { label: 'Platform', href: '#platform' },
@@ -86,22 +86,13 @@ export function MarketingNavbar() {
               : 'max-w-[1360px] h-16 sm:h-18 lg:h-20 px-4 sm:px-8 lg:px-12 bg-transparent border border-transparent'
           }`}
         >
-          {/* Left: Official Talk2Me Logo */}
+          {/* Left: Official Logo Symbol + LUUM Wordmark */}
           <Link
             href="/"
-            aria-label="Talk2Me Home"
+            aria-label="LUUM Home"
             className="flex items-center shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3B82F6]"
           >
-            <Image
-              src="/assets/logo-dark.png"
-              alt="Talk2Me"
-              width={148}
-              height={38}
-              priority
-              className={`w-auto object-contain transition-all duration-300 ${
-                scrolled ? 'h-6.5 sm:h-7.5' : 'h-7 sm:h-8 lg:h-9'
-              }`}
-            />
+            <LuumLogo priority size={scrolled ? 'sm' : 'md'} />
           </Link>
 
           {/* Center: Editorial Dot-Separated Links with Magnetic Hover Pill */}
@@ -178,7 +169,7 @@ export function MarketingNavbar() {
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={mobileOpen}
-            aria-controls="talk2me-mobile-drawer"
+            aria-controls="luum-mobile-drawer"
             className="lg:hidden inline-flex items-center justify-center size-11 rounded-full text-[#F8FAFC] hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B82F6]"
           >
             <Menu aria-hidden="true" className="size-5" />
@@ -201,7 +192,7 @@ export function MarketingNavbar() {
               aria-hidden="true"
             />
             <motion.aside
-              id="talk2me-mobile-drawer"
+              id="luum-mobile-drawer"
               key="mobile-sheet"
               role="dialog"
               aria-modal="true"
@@ -217,15 +208,10 @@ export function MarketingNavbar() {
                   <Link
                     href="/"
                     onClick={() => setMobileOpen(false)}
+                    aria-label="LUUM Home"
                     className="flex items-center"
                   >
-                    <Image
-                      src="/assets/logo-dark.png"
-                      alt="Talk2Me"
-                      width={136}
-                      height={34}
-                      className="h-8 w-auto object-contain"
-                    />
+                    <LuumLogo size="sm" />
                   </Link>
                   <button
                     type="button"

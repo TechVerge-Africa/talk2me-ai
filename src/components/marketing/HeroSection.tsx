@@ -119,7 +119,7 @@ export function HeroSection() {
               href="/auth"
               className="group inline-flex items-center justify-center gap-2.5 min-h-12 px-7 py-3 rounded-full bg-[#F8FAFC] hover:bg-white text-[#05080F] text-sm font-semibold tracking-[-0.01em] shadow-[0_0_30px_rgba(248,250,252,0.18)] hover:shadow-[0_0_40px_rgba(56,189,248,0.3)] active:scale-[0.98] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3B82F6]"
             >
-              <span>Discover Talk2Me</span>
+              <span>Discover LUUM</span>
               <ArrowRight
                 aria-hidden="true"
                 className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1"

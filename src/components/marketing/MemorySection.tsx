@@ -123,7 +123,7 @@ export function MemorySection() {
             Conversations end. Knowledge shouldn&apos;t.
           </h2>
           <p className="text-base sm:text-lg lg:text-xl text-[#94A3B8] leading-relaxed text-pretty">
-            Every conversation contains decisions, ideas, questions and commitments. Talk2Me transforms conversations into knowledge that your team can return to long after the meeting is over.
+            Every conversation contains decisions, ideas, questions and commitments. LUUM transforms conversations into knowledge that your team can return to long after the meeting is over.
           </p>
         </motion.div>
 
@@ -300,7 +300,7 @@ export function MemorySection() {
 
                 <div className="space-y-2">
                   <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#38BDF8]">
-                    Talk2Me Response
+                    LUUM Response
                   </span>
                   <p className="text-sm sm:text-base text-[#E2E8F0] leading-relaxed">
                     {activeRecall.answer}
