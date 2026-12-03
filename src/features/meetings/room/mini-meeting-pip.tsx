@@ -24,7 +24,7 @@ export interface MiniMeetingProps {
 }
 
 /**
- * Talk2Me Mini View
+ * LUUM Mini View
  * 
  * An ultra-clean, high-fidelity compact companion for multitasking (Google Docs, VS Code, Slack, etc.).
  * Operates edge-to-edge in native Document Picture-in-Picture or floating fallback dock.

@@ -1,5 +1,5 @@
 /**
- * Talk2Me Adaptation Controller
+ * LUUM Adaptation Controller
  *
  * Evaluates NetworkMetrics + MeetingContext + CurrentMediaState
  * with hysteresis, minimum dwell times, and dual-threshold recovery

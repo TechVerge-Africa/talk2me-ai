@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
     }).join('\n');
 
     const prompt = `
-You are a professional transcript editor for Talk2Me AI.
+You are a professional transcript editor for LUUM AI.
 Your task is to polish the raw speech-to-text transcript below.
 
 RULES:

@@ -73,10 +73,10 @@ export default function ResourcesPage() {
             },
             {
               icon: FolderArchive,
-              title: "Talk2Me Brand Assets Kit",
+              title: "LUUM Brand Assets Kit",
               size: "12.8 MB",
               format: "ZIP",
-              desc: "Talk2Me official logos, color codes, custom fonts, and presentation templates for partners."
+              desc: "LUUM official logos, color codes, custom fonts, and presentation templates for partners."
             },
             {
               icon: ShieldAlert,
@@ -225,7 +225,7 @@ export default function ResourcesPage() {
             {
               icon: MessageSquare,
               title: "Community Forums",
-              desc: "Join accessibility forums, ask questions, and share integrations built on top of the Talk2Me API.",
+              desc: "Join accessibility forums, ask questions, and share integrations built on top of the LUUM API.",
               action: "Visit Forums",
               href: "https://discord.gg/talk2me"
             },

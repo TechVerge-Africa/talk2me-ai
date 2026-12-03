@@ -50,7 +50,7 @@ export default function OfflinePage() {
         </h1>
         
         <p className="text-sm text-muted-foreground leading-relaxed mb-8 max-w-sm">
-          It looks like you&apos;re offline. Talk2Me is waiting to reconnect so you can resume secure, accessible communication.
+          It looks like you&apos;re offline. LUUM is waiting to reconnect so you can resume secure, accessible communication.
         </p>
 
         {/* Status indicator */}

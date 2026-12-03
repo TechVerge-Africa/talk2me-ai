@@ -3,7 +3,7 @@ import { Sparkles, Users, User, Bot, Volume2 } from 'lucide-react';
 
 export interface MentionCandidate {
   id: string;
-  handle: string; // The text inserted after @, e.g. "Talk2Me", "everyone", "Sarah"
+  handle: string; // The text inserted after @, e.g. "LUUM", "everyone", "Sarah"
   name: string;   // Display name
   description?: string;
   type: 'ai' | 'all' | 'member';

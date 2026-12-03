@@ -261,7 +261,7 @@ export function AiScribeIndicator({
                   <Sparkles className="size-3.5 text-indigo-400" />
                 </div>
                 <div>
-                  <span className="text-xs font-extrabold text-white block">Talk2Me AI Scribe</span>
+                  <span className="text-xs font-extrabold text-white block">LUUM AI Scribe</span>
                   <span className="text-[10px] text-white/50">Ambient Meeting Intelligence</span>
                 </div>
               </div>
@@ -325,7 +325,7 @@ export function AiScribeIndicator({
 
             {/* Description */}
             <p className="text-[11px] text-white/60 leading-relaxed">
-              Talk2Me&apos;s AI Scribe listens in real-time to distill{' '}
+              LUUM&apos;s AI Scribe listens in real-time to distill{' '}
               <strong className="text-white/90">key decisions, proposals, and action items</strong> into
               structured workspace notes.
             </p>

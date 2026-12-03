@@ -1,5 +1,5 @@
 /**
- * Centralized Google Gemini LLM API Client for Talk2Me AI.
+ * Centralized Google Gemini LLM API Client for LUUM AI.
  * Handles Gemini 1.5 Flash / 2.5 Flash inference for summaries, decision extraction, and meeting assistant chat.
  */
 

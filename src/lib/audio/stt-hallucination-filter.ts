@@ -434,7 +434,7 @@ export function hasAudibleSpeech(pcmArrayBuffer: ArrayBuffer): boolean {
 // Giving it instructions (e.g. "Do not complete sentences") causes it to echo those instructions
 // when audio is quiet. Instead, supply natural meeting context and domain keywords.
 export const GROQ_WHISPER_CONTEXT_PROMPT =
-  'Talk2Me AI meeting transcript, live video conference conversation.';
+  'LUUM AI meeting transcript, live video conference conversation.';
 
 export const GROQ_ANTI_HALLUCINATION_PROMPT = GROQ_WHISPER_CONTEXT_PROMPT;
 

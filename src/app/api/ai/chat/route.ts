@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
 
     const query = userQuery || prompt || '';
     if (!query.trim()) {
-      return NextResponse.json({ text: "Hi! I'm Talk2Me AI. How can I help you with this meeting or workspace project?" });
+      return NextResponse.json({ text: "Hi! I'm LUUM AI. How can I help you with this meeting or workspace project?" });
     }
 
     // Retrieve persistent long-term memories if workspaceId is provided and incomingMemories wasn't passed directly
@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
     }
 
     const systemInstruction = `
-You are Talk2Me AI, an intelligent, friendly, and highly proactive AI team member and co-pilot integrated directly into Talk2Me workspaces and real-time channel chats.
+You are LUUM AI, an intelligent, friendly, and highly proactive AI team member and co-pilot integrated directly into LUUM workspaces and real-time channel chats.
 ${workspaceName ? `Active Workspace: ${workspaceName} (${workspaceTopic || 'General'})` : ''}
 
 Your Role & Personality:
@@ -97,7 +97,7 @@ Recent Chat History:
 ${chatContext}
 `;
 
-    const userPrompt = `User Query for @Talk2Me AI: "${query}"`;
+    const userPrompt = `User Query for @LUUM AI: "${query}"`;
 
     const apiKeyConfigured = Boolean(GeminiService.getApiKey());
     let lastErrorMsg = '';
@@ -123,7 +123,7 @@ ${chatContext}
             sources.push('Decisions & Action Items');
           }
           if (sources.length === 0) {
-            sources.push('Talk2Me AI Knowledge Base');
+            sources.push('LUUM AI Knowledge Base');
           }
 
           return NextResponse.json({
@@ -133,7 +133,7 @@ ${chatContext}
         }
       } catch (geminiErr: any) {
         lastErrorMsg = geminiErr?.message || '';
-        console.warn('[Talk2Me AI Chat Endpoint Gemini Exception]:', geminiErr);
+        console.warn('[LUUM AI Chat Endpoint Gemini Exception]:', geminiErr);
       }
     }
 
@@ -143,12 +143,12 @@ ${chatContext}
       : `(Configure GEMINI_API_KEY in .env.local for full LLM generative capabilities)`;
 
     return NextResponse.json({
-      text: `[Talk2Me AI]: I analyzed your query: "${query}". Based on workspace memories and records, your team has ${Array.isArray(memoriesList) ? memoriesList.length : 0} long-term memory item(s) saved! ${statusNote}`,
+      text: `[LUUM AI]: I analyzed your query: "${query}". Based on workspace memories and records, your team has ${Array.isArray(memoriesList) ? memoriesList.length : 0} long-term memory item(s) saved! ${statusNote}`,
       sources: ['Workspace AI Memory'],
     });
 
   } catch (err) {
-    console.error('[Talk2Me AI Chat Exception]:', err);
+    console.error('[LUUM AI Chat Exception]:', err);
     return NextResponse.json({ text: "Sorry, I ran into an error processing your request." }, { status: 500 });
   }
 }

@@ -118,7 +118,7 @@ export function NotificationSettingsModal({
                   Notification Channels & SMS
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Choose how Talk2Me alerts you for meetings & urgent updates
+                  Choose how LUUM alerts you for meetings & urgent updates
                 </p>
               </div>
             </div>

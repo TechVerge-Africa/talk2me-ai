@@ -9,7 +9,7 @@ interface WorkspaceLoadingShellProps {
 }
 
 const DEFAULT_STAGES = [
-  { text: 'Connecting to Talk2Me cloud...', hint: 'Securing end-to-end session' },
+  { text: 'Connecting to LUUM cloud...', hint: 'Securing end-to-end session' },
   { text: 'Synchronizing workspaces & channels...', hint: 'Retrieving team conversations' },
   { text: 'Preparing AI collaborative space...', hint: 'Readying real-time intelligence' },
 ];
@@ -46,7 +46,7 @@ export function WorkspaceLoadingShell({ statusMessage }: WorkspaceLoadingShellPr
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading your Talk2Me AI workspace"
+      aria-label="Loading your LUUM workspace"
       className="h-screen max-h-screen overflow-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white flex flex-col font-sans select-none relative"
     >
       {/* ── Top Micro-Progress Ray ── */}
@@ -280,7 +280,7 @@ export function SessionVerifyingLoader({ message = 'Verifying Session...' }: { m
 
         <div className="space-y-1">
           <p className="text-sm font-bold tracking-tight text-white">{message}</p>
-          <p className="text-[11px] text-slate-400 font-medium">Talk2Me AI Collaboration</p>
+          <p className="text-[11px] text-slate-400 font-medium">LUUM Collaboration</p>
         </div>
       </motion.div>
     </div>

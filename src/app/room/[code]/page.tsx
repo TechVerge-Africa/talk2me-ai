@@ -25,6 +25,7 @@ import { useBackgroundResilience } from '@/features/meetings/hooks/useBackground
 import { usePictureInPicture } from '@/features/meetings/hooks/usePictureInPicture';
 import { useMediaDevices } from '@/features/meetings/hooks/useMediaDevices';
 import { Talk2MeMiniView } from '@/features/meetings/room/mini-meeting-pip';
+import { LuumLogo } from '@/components/marketing/LuumLogo';
 import { ParticipantVideo, ScreenShareView } from '@/features/meetings/room/video-track';
 import { RealTimeCaptionOverlay } from '@/features/meetings/room/real-time-caption-overlay';
 import { ParticipantsPanel } from '@/features/meetings/room/participants-panel';
@@ -368,12 +369,9 @@ function PreJoinLobby({
     <div className="min-h-screen flex flex-col bg-background text-foreground relative overflow-y-auto select-none">
       {/* ══ Google Meet Top Navigation Bar (Screenshot 3) ══ */}
       <header className="w-full px-4 sm:px-8 py-3 sm:py-4 flex items-center justify-between border-b border-border/40 bg-background/80 backdrop-blur-md sticky top-0 z-50">
-        <div className="flex items-center gap-3">
-          <div className="size-10 rounded-2xl bg-[#1a73e8] flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-            <Video className="size-5" />
-          </div>
-          <span className="text-xl font-semibold tracking-tight text-foreground">Talk2Me</span>
-        </div>
+        <Link href="/" aria-label="LUUM Home" className="flex items-center">
+          <LuumLogo size="sm" theme="auto" priority />
+        </Link>
 
         <div className="flex items-center gap-3 sm:gap-4">
           {user ? (
@@ -953,7 +951,7 @@ function MeetingEndedScreen({
           This meeting has ended
         </h1>
         <p className="text-muted-foreground text-sm leading-relaxed max-w-sm mx-auto">
-          The host has concluded this session. All transcripts and notes captured by Talk2Me AI have been preserved.
+          The host has concluded this session. All transcripts and notes captured by LUUM AI have been preserved.
         </p>
 
         <div className="mt-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60 text-xs text-muted-foreground flex items-center justify-between">
@@ -1416,14 +1414,14 @@ function RoomContent({
   // When browser signals network is restored, if LiveKit was disconnected, gracefully trigger room connection
   useEffect(() => {
     const handleOnline = async () => {
-      console.info('[Talk2Me] Browser came back online! Proactively verifying connection...');
+      console.info('[LUUM] Browser came back online! Proactively verifying connection...');
       if (room && room.state === 'disconnected') {
         const token = sessionStorage.getItem(`t2_session_${code}`);
         if (token && LIVEKIT_URL) {
           try {
             await room.connect(LIVEKIT_URL, token);
           } catch (err) {
-            console.warn('[Talk2Me] Online reconnect attempt error:', err);
+            console.warn('[LUUM] Online reconnect attempt error:', err);
           }
         }
       }
@@ -1454,7 +1452,7 @@ function RoomContent({
     onLeave: () => onLeave(false, false),
   });
 
-  // Talk2Me Mini View / Document Picture-in-Picture (100% ambient, triggers on tab switch like Zoom & Google Meet)
+  // LUUM Mini View / Document Picture-in-Picture (100% ambient, triggers on tab switch like Zoom & Google Meet)
   const {
     isPipActive,
     pipWindow,
@@ -1541,7 +1539,7 @@ function RoomContent({
     const url = `${window.location.origin}/room/${code}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Join my Talk2Me meeting', url });
+        await navigator.share({ title: 'Join my LUUM meeting', url });
       } else {
         await navigator.clipboard.writeText(url);
         setCodeCopied(true);
@@ -2060,7 +2058,7 @@ function RoomContent({
             </motion.div>
           );
         })}
-        {/* Talk2Me AI Always-Present Audio Avatar */}
+        {/* LUUM AI Always-Present Audio Avatar */}
         <motion.div
           animate={activeSpeaker?.isSpeaking ? { scale: [1, 1.05, 1], transition: { repeat: Infinity, duration: 1.5 } } : { scale: 1 }}
           className="flex flex-col items-center gap-2"
@@ -2079,7 +2077,7 @@ function RoomContent({
             />
           </div>
           <span className="text-[10px] font-bold text-indigo-300 max-w-[64px] truncate text-center flex items-center gap-0.5">
-            Talk2Me AI
+            LUUM AI
           </span>
         </motion.div>
       </div>
@@ -2709,11 +2707,11 @@ function RoomPageInner() {
   const [roomSessionKey, setRoomSessionKey] = useState(0);
 
   const handleReconnect = useCallback(async () => {
-    console.info('[Talk2Me] Refreshing token for LiveKit room session in RoomPageInner...');
+    console.info('[LUUM] Refreshing token for LiveKit room session in RoomPageInner...');
     try {
       await fetchToken();
     } catch (e) {
-      console.warn('[Talk2Me] Token refresh fallback, reusing current token:', e);
+      console.warn('[LUUM] Token refresh fallback, reusing current token:', e);
     }
   }, [fetchToken]);
 

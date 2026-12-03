@@ -60,7 +60,7 @@ await client.connect();
 client.on('caption', (data) => {
   console.log(\`[\${data.speaker}]: \${data.text}\`);
 });`,
-    curl: `# Generate a secure room session token via Talk2Me REST API
+    curl: `# Generate a secure room session token via LUUM REST API
 curl -X POST https://api.talk2me.ai/v1/sessions \\
   -H "Authorization: Bearer YOUR_SECRET_API_KEY" \\
   -H "Content-Type: application/json" \\
@@ -128,7 +128,7 @@ curl -X POST https://api.talk2me.ai/v1/sessions \\
                 Easy to Embed and Use
               </h2>
               <p className="text-base text-muted-foreground leading-relaxed">
-                Connect your app to the Talk2Me secure network. Import our pre-built responsive React UI components or use the client SDKs to create completely customized video interfaces.
+                Connect your app to the LUUM secure network. Import our pre-built responsive React UI components or use the client SDKs to create completely customized video interfaces.
               </p>
               
               <div className="space-y-4">
@@ -238,7 +238,7 @@ curl -X POST https://api.talk2me.ai/v1/sessions \\
             {
               icon: HeartPulse,
               title: "HIPAA-Compliant Telehealth",
-              desc: "Provide secure consultation environments for patients and doctors. Talk2Me operates with strict privacy compliance standards, keeping video/audio data encrypted in memory.",
+              desc: "Provide secure consultation environments for patients and doctors. LUUM operates with strict privacy compliance standards, keeping video/audio data encrypted in memory.",
               features: ['End-to-end media encryption', 'Patient-doctor lobby routing', 'Automated clinical visit summaries']
             },
             {

@@ -539,7 +539,7 @@ export const WorkBoardService = {
           workspaceId: data.workspace_id,
           channelName: targetChannel,
           senderId: 'talk2me-ai',
-          senderName: 'Talk2Me Work Assistant',
+          senderName: 'LUUM Work Assistant',
           content: celebrationMessage,
           isAi: true,
           sources: [boardName, updatedItem.meeting_title || 'Meeting'].filter(Boolean),

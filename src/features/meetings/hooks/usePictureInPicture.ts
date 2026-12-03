@@ -32,7 +32,7 @@ export interface UsePictureInPictureReturn {
  * 
  * Manages native desktop Document Picture-in-Picture window for Chrome / Edge / Brave / Opera,
  * allowing users to multitask across Google Docs, VS Code, Slack, etc., while keeping the
- * Talk2Me Mini View always-on-top with active speaker video and interactive controls.
+ * LUUM Mini View always-on-top with active speaker video and interactive controls.
  * 
  * HCI Principles:
  * 1. Zero-interruption departure: Automatically pops out on tab leave if auto-PiP is enabled.
@@ -164,7 +164,7 @@ export function usePictureInPicture(
     targetWindow.document.body.style.padding = '0';
     targetWindow.document.body.style.backgroundColor = '#080a0f';
     targetWindow.document.body.style.overflow = 'hidden';
-    targetWindow.document.title = `Talk2Me Mini • #${code}`;
+    targetWindow.document.title = `LUUM Mini • #${code}`;
   }, [code]);
 
   const openPip = useCallback(async (isManual = false): Promise<boolean> => {
@@ -210,12 +210,12 @@ export function usePictureInPicture(
         try {
           copyStylesToPipWindow(win);
         } catch (styleErr) {
-          console.warn('[Talk2Me] Failed copying styles to PiP window:', styleErr);
+          console.warn('[LUUM] Failed copying styles to PiP window:', styleErr);
         }
 
         return true;
       } catch (err) {
-        console.warn('[Talk2Me] Document PiP request failed:', err);
+        console.warn('[LUUM] Document PiP request failed:', err);
       }
     }
 
@@ -270,7 +270,7 @@ export function usePictureInPicture(
 
     try {
       navigator.mediaSession.setActionHandler('enterpictureinpicture' as any, async () => {
-        console.info('[Talk2Me] MediaSession auto PiP triggered by browser');
+        console.info('[LUUM] MediaSession auto PiP triggered by browser');
         autoOpenedRef.current = true;
         await openPip(false);
       });

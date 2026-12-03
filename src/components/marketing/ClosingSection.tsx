@@ -91,7 +91,7 @@ export function ClosingSection() {
               href="/auth"
               className="group inline-flex items-center justify-center gap-2.5 min-h-12 px-7 py-3.5 rounded-full bg-[#F8FAFC] hover:bg-white text-[#05080F] text-sm font-semibold shadow-[0_0_30px_rgba(248,250,252,0.18)] hover:shadow-[0_0_40px_rgba(56,189,248,0.3)] active:scale-[0.98] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3B82F6]"
             >
-              <span>Explore Talk2Me</span>
+              <span>Explore LUUM</span>
               <ArrowRight
                 aria-hidden="true"
                 className="size-4 transition-transform duration-200 group-hover:translate-x-1"
@@ -99,7 +99,7 @@ export function ClosingSection() {
             </Link>
 
             <a
-              href="mailto:hello@talk2me.ai?subject=Talk2Me%20Infrastructure%20Enquiry"
+              href="mailto:hello@luum.ai?subject=LUUM%20Infrastructure%20Enquiry"
               className="group inline-flex items-center justify-center gap-2.5 min-h-12 px-7 py-3.5 rounded-full border border-white/25 bg-white/[0.04] backdrop-blur-xs hover:bg-white/[0.1] hover:border-white/40 text-[#F8FAFC] text-sm font-medium active:scale-[0.98] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3B82F6]"
             >
               <span>Talk to our team</span>

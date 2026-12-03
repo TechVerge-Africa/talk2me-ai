@@ -103,7 +103,7 @@ export async function POST(req: NextRequest) {
     let decisions: SummaryDecision[] = [];
 
     if (GeminiService.getApiKey()) {
-      const prompt = `You are an expert AI meeting analyst for Talk2Me AI.
+      const prompt = `You are an expert AI meeting analyst for LUUM AI.
 Analyze the following meeting transcript and produce two things:
 
 1. A concise 2–3 sentence prose SUMMARY of what the meeting covered and any outcomes reached.

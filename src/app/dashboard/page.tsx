@@ -93,6 +93,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { getTimeGreetingPrefix } from '@/lib/greetings';
 import { WorkspaceLoadingShell, useDebouncedLoader } from '@/packages/ui/workspace-loader';
 import { NotificationSettingsModal } from '@/components/notifications/notification-settings-modal';
+import { LuumLogo } from '@/components/marketing/LuumLogo';
 
 const WORKSPACES_CACHE_KEY = 't2_cached_workspaces_v2';
 
@@ -871,8 +872,8 @@ function DashboardContent() {
     const candidates: MentionCandidate[] = [
       {
         id: 'ai-assistant',
-        handle: 'Talk2Me',
-        name: 'Talk2Me AI',
+        handle: 'LUUM',
+        name: 'LUUM AI',
         description: 'AI Workspace Copilot (query transcripts & team docs)',
         type: 'ai',
       },
@@ -1245,7 +1246,7 @@ function DashboardContent() {
     }
   };
 
-  // Handle Send Chat Message (Supports @Talk2Me tag)
+  // Handle Send Chat Message (Supports @LUUM tag)
   const handleSendChatMessage = async () => {
     if (!chatInputText.trim() || !user || !currentWorkspaceData) return;
 
@@ -1288,15 +1289,19 @@ function DashboardContent() {
         })
       );
 
-      // 2. Evaluate if Talk2Me AI should participate in chat (mentions, questions, brainstorming, planning, or idea discussions)
+      // 2. Evaluate if LUUM AI should participate in chat (mentions, questions, brainstorming, planning, or idea discussions)
       const lower = textToSend.toLowerCase();
-      const isExplicitTag = lower.includes('@talk2me') || lower.includes('talk2me');
+      const isExplicitTag =
+        lower.includes('@luum') ||
+        lower.includes('luum ai') ||
+        lower.includes('@talk2me') ||
+        lower.includes('talk2me');
       const isQuestion = textToSend.includes('?') || /\b(how|what|why|when|where|who|should|can|could|would)\b/i.test(textToSend);
       const isBrainstormOrPlan = /\b(brainstorm|idea|ideas|plan|planning|roadmap|feature|design|proposal|think|thoughts|opinion|feedback|suggest|suggestion|architecture|solution|strategy|build)\b/i.test(textToSend);
 
       if (isExplicitTag || isQuestion || isBrainstormOrPlan) {
         setIsAiThinking(true);
-        const cleanQuery = textToSend.replace(/@talk2me/gi, '').trim() || textToSend;
+        const cleanQuery = textToSend.replace(/@luum\s*ai|@luum|@talk2me\s*ai|@talk2me/gi, '').trim() || textToSend;
 
         const res = await fetch('/api/ai/chat', {
           method: 'POST',
@@ -1317,7 +1322,7 @@ function DashboardContent() {
             workspaceId: currentWorkspaceData.workspace.id,
             channelName: selectedChannel,
             senderId: 'talk2me-ai',
-            senderName: 'Talk2Me AI',
+            senderName: 'LUUM AI',
             content: aiData.text || 'I processed your request.',
             isAi: true,
             sources: aiData.sources || ['Workspace AI'],
@@ -1370,7 +1375,7 @@ function DashboardContent() {
           workspaceId: currentWorkspaceData.workspace.id,
           channelName: '🤖 Ask AI',
           senderId: 'talk2me-ai',
-          senderName: 'Talk2Me AI',
+          senderName: 'LUUM AI',
           content: aiData.text,
           isAi: true,
           sources: aiData.sources || ['Meeting Transcripts', 'Workspace Data'],
@@ -1551,8 +1556,8 @@ function DashboardContent() {
         <GradientBackground />
         {/* Minimal header */}
         <header className="h-16 border-b border-slate-200 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-30">
-          <Link href="/" className="flex items-center gap-2 font-black text-lg text-slate-900 dark:text-white">
-            <Video className="size-5 text-indigo-500" /> Talk2Me AI
+          <Link href="/" aria-label="LUUM Home" className="flex items-center">
+            <LuumLogo size="sm" theme="auto" />
           </Link>
           <ThemeToggle />
         </header>
@@ -1566,7 +1571,7 @@ function DashboardContent() {
             </div>
             <div>
               <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white">
-                Welcome to Talk2Me AI
+                Welcome to LUUM
               </h1>
               <p className="mt-3 text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
                 You're not part of any workspace yet. Create your own or join one with an invite code.
@@ -1734,8 +1739,7 @@ function DashboardContent() {
             title="Go to Workspaces Hub"
           >
             <div className="group-hover:scale-105 transition-transform flex items-center">
-              <img src="/assets/logo-light.png" alt="Talk2Me Logo" className="h-7 w-auto block dark:hidden" />
-              <img src="/assets/logo-dark.png" alt="Talk2Me Logo" className="h-7 w-auto hidden dark:block" />
+              <LuumLogo size="sm" theme="auto" />
             </div>
 
           </button>
@@ -2007,8 +2011,7 @@ function DashboardContent() {
               <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                 <div className="flex items-center gap-2">
                   <div className="flex items-center">
-                    <img src="/assets/logo-light.png" alt="Talk2Me Logo" className="h-7 w-auto block dark:hidden" />
-                    <img src="/assets/logo-dark.png" alt="Talk2Me Logo" className="h-7 w-auto hidden dark:block" />
+                    <LuumLogo size="sm" theme="auto" />
                   </div>
 
                 </div>
@@ -2059,7 +2062,7 @@ function DashboardContent() {
                       { id: 'boards', label: 'Action Boards', icon: LayoutGrid },
                       { id: 'chat', label: 'Channel Chat', icon: MessageSquare },
                       { id: 'whiteboard', label: 'Visual Canvas', icon: Layout },
-                      { id: 'ask-ai', label: 'Talk2Me AI', icon: Sparkles },
+                      { id: 'ask-ai', label: 'LUUM AI', icon: Sparkles },
                       { id: 'settings', label: 'Settings', icon: Settings },
                     ].map((tab) => {
                       const Icon = tab.icon;
@@ -2411,7 +2414,7 @@ function DashboardContent() {
               { id: 'boards', label: 'Action Boards', icon: LayoutGrid },
               { id: 'chat', label: 'Channel Chat', icon: MessageSquare },
               { id: 'whiteboard', label: 'Visual Canvas', icon: Layout },
-              { id: 'ask-ai', label: 'Talk2Me AI', icon: Sparkles },
+              { id: 'ask-ai', label: 'LUUM AI', icon: Sparkles },
               { id: 'settings', label: 'Settings', icon: Settings },
             ].map((tab) => {
               const Icon = tab.icon;
@@ -2678,7 +2681,7 @@ function DashboardContent() {
                   className="p-5 rounded-2xl border border-purple-200 dark:border-purple-900/50 bg-gradient-to-br from-purple-50 to-purple-100/50 dark:from-purple-950/40 dark:to-slate-900 text-left hover:scale-[1.02] transition-all group"
                 >
                   <Sparkles className="size-6 text-purple-600 dark:text-purple-400 mb-3 group-hover:scale-110 transition-transform" />
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">Ask Talk2Me AI</h3>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">Ask LUUM AI</h3>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Query meeting transcripts and knowledge.</p>
                 </button>
               </div>
@@ -3118,7 +3121,7 @@ function DashboardContent() {
                             <div className="flex items-center gap-2">
                               <Sparkles className="size-4 text-sky-600 dark:text-sky-400" />
                               <span className="text-xs font-extrabold text-sky-900 dark:text-sky-200 uppercase tracking-wide">
-                                Talk2Me AI Scribe · Executive Summary
+                                LUUM AI Scribe · Executive Summary
                               </span>
                             </div>
                             {detail.summary && (
@@ -3404,12 +3407,12 @@ function DashboardContent() {
                       <MessageSquare className="size-6 text-indigo-600 dark:text-cyan-400" />
                     </div>
                     <p className="text-sm font-bold text-slate-800 dark:text-slate-200">No messages in {selectedChannel} yet</p>
-                    <p className="text-xs text-slate-500 max-w-xs">Start the discussion or type <span className="font-bold text-indigo-600 dark:text-cyan-400">@Talk2Me AI</span> to ask questions!</p>
+                    <p className="text-xs text-slate-500 max-w-xs">Start the discussion or type <span className="font-bold text-indigo-600 dark:text-cyan-400">@LUUM AI</span> to ask questions!</p>
                   </div>
                 ) : (
                   activeMessages.map((msg, i) => {
                     const isMe = msg.sender_name === 'You' || msg.sender_name === user?.email || msg.sender_id === user?.id;
-                    const isAi = msg.is_ai || msg.sender_name?.includes('AI') || msg.sender_name === 'Talk2Me AI';
+                    const isAi = msg.is_ai || msg.sender_name?.includes('AI') || msg.sender_name === 'LUUM AI' || msg.sender_name === 'LUUM AI';
 
                     return (
                       <div
@@ -3463,7 +3466,7 @@ function DashboardContent() {
                 {isAiThinking && (
                   <div className="p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-xs text-cyan-700 dark:text-cyan-300 flex items-center gap-2 max-w-md">
                     <Loader2 className="size-3.5 animate-spin text-cyan-600 dark:text-cyan-400" />
-                    Talk2Me AI is analyzing and writing response...
+                    LUUM AI is analyzing and writing response...
                   </div>
                 )}
                 <div ref={chatMessagesEndRef} />
@@ -3520,14 +3523,14 @@ function DashboardContent() {
                     <button
                       type="button"
                       onClick={() => {
-                        setChatInputText((prev) => (prev ? prev + ' @Talk2Me ' : '@Talk2Me '));
+                        setChatInputText((prev) => (prev ? prev + ' @LUUM ' : '@LUUM '));
                         setShowPlusMenu(false);
                         chatInputRef.current?.focus();
                       }}
                       className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-cyan-400 flex items-center gap-2 transition-colors cursor-pointer text-left"
                     >
                       <Sparkles className="size-4 text-indigo-500" />
-                      <span>Ask Talk2Me AI</span>
+                      <span>Ask LUUM AI</span>
                     </button>
                     <button
                       type="button"
@@ -3573,7 +3576,7 @@ function DashboardContent() {
                   {isVoiceTranscribing ? (
                     <div className="flex-1 flex items-center gap-2 px-4 py-2 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-600 dark:text-cyan-300 text-xs sm:text-sm font-bold animate-pulse">
                       <Loader2 className="size-4 animate-spin text-cyan-500" />
-                      <span>Transcribing voice note with Talk2Me AI...</span>
+                      <span>Transcribing voice note with LUUM AI...</span>
                     </div>
                   ) : isVoiceRecording ? (
                     <div className="flex-1 flex items-center justify-between gap-2 px-3 py-1.5 bg-red-500/10 border border-red-500/30 rounded-full animate-in fade-in duration-150">
@@ -3748,7 +3751,7 @@ function DashboardContent() {
             <div className="max-w-4xl flex flex-col gap-6">
               <div>
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Sparkles className="size-6 text-indigo-600 dark:text-indigo-400" /> Talk2Me AI Assistant
+                  <Sparkles className="size-6 text-indigo-600 dark:text-indigo-400" /> LUUM AI Assistant
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
                   Ask questions across all meeting transcripts, team decisions, and workspace knowledge.
@@ -3763,7 +3766,7 @@ function DashboardContent() {
                   </div>
                 ) : (
                   askAiMessages.map((msg, i) => {
-                    const isAi = msg.is_ai || msg.sender_name?.includes('AI') || msg.sender_name === 'Talk2Me AI';
+                    const isAi = msg.is_ai || msg.sender_name?.includes('AI') || msg.sender_name === 'LUUM AI' || msg.sender_name === 'LUUM AI';
 
                     return (
                       <div
@@ -3859,7 +3862,7 @@ function DashboardContent() {
                       <User className="size-5 text-indigo-600 dark:text-indigo-400" /> My Profile & Account
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      Update your display username across Talk2Me AI meetings and chat workspaces.
+                      Update your display username across LUUM meetings and chat workspaces.
                     </p>
                   </div>
                 </div>
@@ -4294,7 +4297,7 @@ function DashboardContent() {
                       </span>
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      Persistent long-term knowledge, team specs, user preferences, and architectural decisions automatically recalled by Talk2Me AI.
+                      Persistent long-term knowledge, team specs, user preferences, and architectural decisions automatically recalled by LUUM AI.
                     </p>
                   </div>
                   <div className="flex items-center gap-2.5 shrink-0">

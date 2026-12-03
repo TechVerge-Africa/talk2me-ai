@@ -8,6 +8,7 @@ import { QrCode, ArrowRight, X } from "lucide-react";
 import { QrScanner } from "@/packages/ui/qr-scanner";
 import { AiWaveBackground } from "@/packages/ui/ai-effects";
 import { useAuth } from "@/features/auth/use-auth";
+import { LuumLogo } from "@/components/marketing/LuumLogo";
 
 export default function JoinPage() {
   const [code, setCode] = useState("");
@@ -91,19 +92,10 @@ export default function JoinPage() {
             <X className="size-5" />
           </button>
 
-          {/* Header with Talk2Me Logo */}
+          {/* Header with LUUM Logo */}
           <div className="text-center mb-8">
-            <Link href="/" className="inline-block mb-4">
-              <img
-                src="/assets/logo-light.png"
-                alt="Talk2Me Logo"
-                className="dark:hidden h-10 w-auto object-contain mx-auto"
-              />
-              <img
-                src="/assets/logo-dark.png"
-                alt="Talk2Me Logo"
-                className="hidden dark:block h-10 w-auto object-contain mx-auto"
-              />
+            <Link href="/" aria-label="LUUM Home" className="inline-flex justify-center mb-4">
+              <LuumLogo size="lg" theme="auto" priority />
             </Link>
             <h1 className="text-2xl sm:text-4xl font-bold tracking-tight mb-2">
               Join a Room

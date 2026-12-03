@@ -1,5 +1,5 @@
 /**
- * Talk2Me Network Simulation Engine
+ * LUUM Network Simulation Engine
  *
  * Developer tool to simulate degraded network environments,
  * sudden packet loss spikes, and recovery scenarios directly in the application.

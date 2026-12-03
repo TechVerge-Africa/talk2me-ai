@@ -531,7 +531,7 @@ export function WorkspaceBoardView({
                   ))}
                 </select>
                 <p className="text-[11px] text-muted-foreground mt-1">
-                  When tasks on this board are marked Done, Talk2Me AI broadcasts an update to this channel.
+                  When tasks on this board are marked Done, LUUM AI broadcasts an update to this channel.
                 </p>
               </div>
 

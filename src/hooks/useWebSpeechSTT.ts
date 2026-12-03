@@ -38,7 +38,7 @@ interface IWindowWithSpeech extends Window {
 }
 
 /**
- * Universal Dual-Engine STT Hook for Talk2Me AI.
+ * Universal Dual-Engine STT Hook for LUUM AI.
  * Combines Browser Native WebSpeech (for real-time streaming zero-latency captions)
  * with Groq/Gemini Whisper AI (with valid WebM container header slicing).
  * Includes multi-layer hallucination suppression:
@@ -183,7 +183,7 @@ export function useWebSpeechSTT({
           onError?.(data.error);
         }
       } catch (err) {
-        console.warn('[Talk2Me STT] Queue chunk transcribe notice:', err);
+        console.warn('[LUUM STT] Queue chunk transcribe notice:', err);
       }
 
       void requestStart; // suppress unused warning
@@ -269,7 +269,7 @@ export function useWebSpeechSTT({
 
         recognition.onerror = (event: any) => {
           if (event.error !== 'no-speech' && event.error !== 'aborted') {
-            console.warn('[Talk2Me STT] Native WebSpeech warning:', event.error);
+            console.warn('[LUUM STT] Native WebSpeech warning:', event.error);
           }
         };
 
@@ -286,7 +286,7 @@ export function useWebSpeechSTT({
         nativeStarted = true;
         setIsSupported(true);
       } catch (err) {
-        console.warn('[Talk2Me STT] Failed to initialize WebSpeech recognition:', err);
+        console.warn('[LUUM STT] Failed to initialize WebSpeech recognition:', err);
       }
     }
 
@@ -320,7 +320,7 @@ export function useWebSpeechSTT({
         };
 
         recorder.onerror = (event) => {
-          console.warn('[Talk2Me STT] MediaRecorder error:', event);
+          console.warn('[LUUM STT] MediaRecorder error:', event);
         };
 
         recorder.onstop = () => {
@@ -334,7 +334,7 @@ export function useWebSpeechSTT({
         setIsListening(true);
         setIsSupported(true);
       } catch (err) {
-        console.warn('[Talk2Me STT] Mic access error:', err);
+        console.warn('[LUUM STT] Mic access error:', err);
         if (!nativeStarted) {
           setError('Microphone access denied or audio recording failed.');
           setIsSupported(false);

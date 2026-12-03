@@ -18,8 +18,8 @@ import { usePwaInstall } from "@/hooks/usePwaInstall";
 
 // Default localization texts
 const defaultLocalization = {
-  title: "Install Talk2Me",
-  subtitle: "Experience Talk2Me as a native application",
+  title: "Install LUUM",
+  subtitle: "Experience LUUM as a native application",
   installFor: "Install this app for:",
   features: {
     speed: { 
@@ -43,12 +43,12 @@ const defaultLocalization = {
   btnContinue: "Continue in Browser",
   btnGotIt: "Got It, Thanks",
   btnMaybeLater: "Maybe Later",
-  iosTitle: "Install Talk2Me on iOS",
-  iosInstructions: "To install Talk2Me on your iPhone or iPad, follow these simple steps using the Safari browser:",
+  iosTitle: "Install LUUM on iOS",
+  iosInstructions: "To install LUUM on your iPhone or iPad, follow these simple steps using the Safari browser:",
   iosStep1: "Tap the Share button in Safari's bottom toolbar.",
   iosStep2: "Scroll down the menu and select 'Add to Home Screen'.",
   iosStep3: "Tap 'Add' in the top-right corner to finish installation.",
-  toastSuccess: "Talk2Me installed successfully!"
+  toastSuccess: "LUUM installed successfully!"
 };
 
 export interface InstallAppPromptProps {
@@ -60,7 +60,7 @@ export interface InstallAppPromptProps {
 }
 
 export function InstallAppPrompt({
-  appName = "Talk2Me",
+  appName = "LUUM",
   appIcon = "/assets/icon-192.png",
   localization = {},
   onAnalyticsEvent,

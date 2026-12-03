@@ -63,7 +63,7 @@ export default function CreatePage() {
   const share = async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Join my Talk2Me room", url });
+        await navigator.share({ title: "Join my LUUM room", url });
       } catch (err) {
         // AbortError means the user cancelled — not a real failure
         if (err instanceof Error && err.name !== "AbortError") {

@@ -231,7 +231,7 @@ export function MeetingWorkBoardPanel({
             <LayoutGrid className="size-8 stroke-[1.5] text-white/20 mb-2" />
             <p className="text-xs font-semibold uppercase tracking-wider">No Action Items Yet</p>
             <p className="text-[11px] text-white/40 mt-1 max-w-xs">
-              Talk during the meeting — when someone commits to a task or milestone, Talk2Me AI will automatically ask to confirm and place it here!
+              Talk during the meeting — when someone commits to a task or milestone, LUUM AI will automatically ask to confirm and place it here!
             </p>
           </div>
         ) : (

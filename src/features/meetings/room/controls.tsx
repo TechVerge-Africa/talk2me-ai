@@ -375,7 +375,7 @@ export function ControlDock({
         {/* Left Zone: Meeting Time | Room Code | Security Badge */}
         <div className="flex items-center gap-3 min-w-[200px]">
           <span className="text-sm font-medium text-white/90 tracking-wide">
-            {currentTime || 'Talk2Me'}
+            {currentTime || 'LUUM'}
           </span>
           <span className="text-white/20">|</span>
           <button

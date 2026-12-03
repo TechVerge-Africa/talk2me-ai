@@ -2,13 +2,14 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Talk2Me — The AI-Powered Communication Platform',
-    short_name: 'Talk2Me',
-    description: 'AI-powered interpretation, real-time captions, and seamless streaming for accessible communication.',
+    name: 'LUUM — Intelligent Communication Infrastructure',
+    short_name: 'LUUM',
+    description:
+      'Intelligent communication infrastructure that adapts to networks, understands people and remembers what matters.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#0d0e12', // deep slate matching the dark mode theme
-    theme_color: '#4f46e5', // indigo matching the primary brand color
+    background_color: '#05080F',
+    theme_color: '#2563EB',
     orientation: 'portrait-primary',
     scope: '/',
     icons: [
@@ -16,26 +17,26 @@ export default function manifest(): MetadataRoute.Manifest {
         src: '/assets/icon-192.png',
         sizes: '192x192',
         type: 'image/png',
-        purpose: 'any'
+        purpose: 'any',
       },
       {
         src: '/assets/icon-512.png',
         sizes: '512x512',
         type: 'image/png',
-        purpose: 'any'
+        purpose: 'any',
       },
       {
         src: '/assets/icon-maskable-192.png',
         sizes: '192x192',
         type: 'image/png',
-        purpose: 'maskable'
+        purpose: 'maskable',
       },
       {
         src: '/assets/icon-maskable-512.png',
         sizes: '512x512',
         type: 'image/png',
-        purpose: 'maskable'
-      }
-    ]
+        purpose: 'maskable',
+      },
+    ],
   };
 }

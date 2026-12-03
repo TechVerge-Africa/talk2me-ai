@@ -145,9 +145,9 @@ export function useBackgroundResilience({
 
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: `Talk2Me Meeting #${code}`,
+        title: `LUUM Meeting #${code}`,
         artist: activeSpeakerName ? `Speaking: ${activeSpeakerName}` : `In meeting (${participantCount} participants)`,
-        album: 'Talk2Me Workspace',
+        album: 'LUUM Workspace',
         artwork: [
           { src: '/icon.png', sizes: '192x192', type: 'image/png' },
           { src: '/icon.png', sizes: '512x512', type: 'image/png' },
@@ -203,13 +203,13 @@ export function useBackgroundResilience({
         // Update document title for ambient background awareness
         const micIcon = localMicOn ? '🎙️' : '🔇';
         const speakerTag = activeSpeakerName ? `(${activeSpeakerName}) ` : '';
-        document.title = `${micIcon} ${speakerTag}Talk2Me #${code}`;
+        document.title = `${micIcon} ${speakerTag}LUUM #${code}`;
 
         // Camera stays continuously active and publishing like Zoom / Google Meet
       } else {
         // Foreground return:
         requestWakeLock();
-        document.title = originalTitleRef.current || `Talk2Me #${code}`;
+        document.title = originalTitleRef.current || `LUUM #${code}`;
 
         setReentryToast('Meeting stayed active while away');
 
