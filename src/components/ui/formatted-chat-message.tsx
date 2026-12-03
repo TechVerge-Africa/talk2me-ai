@@ -98,7 +98,7 @@ function VoiceNoteAudioPlayer({ src }: { src: string }) {
 
 /**
  * Helper to parse and render inline markdown elements:
- * - `@mentions` (@everyone, @channel, @Talk2Me AI, @User)
+ * - `@mentions` (@everyone, @channel, @LUUM AI, @User)
  * - `**bold text**`
  * - `*italic text*`
  * - `` `inline code` ``
@@ -107,7 +107,7 @@ function renderInlineText(text: string): React.ReactNode[] {
   if (!text) return [];
 
   // Regex to split by code blocks (`code`), bold (**bold**), italic (*italic*), and mentions (@user)
-  const regex = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|@everyone|@channel|@Talk2Me\s*AI|@Talk2Me|@[A-Za-z0-9_-]+)/g;
+  const regex = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|@everyone|@channel|@LUUM\s*AI|@LUUM|@luum\s*ai|@luum|@LUUM\s*AI|@LUUM|@[A-Za-z0-9_-]+)/g;
 
   const parts = text.split(regex);
 
@@ -159,7 +159,7 @@ function renderInlineText(text: string): React.ReactNode[] {
         );
       }
 
-      if (lower.includes('talk2me')) {
+      if (lower.includes('luum') || lower.includes('talk2me')) {
         return (
           <span
             key={index}

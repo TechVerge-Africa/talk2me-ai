@@ -181,14 +181,14 @@ export default function SummaryPage() {
               <Sparkles className="size-6 text-bridge-cyan" />
             </div>
             <div>
-              <h2 className="text-xl font-bold">Talk2Me AI Scribe Report</h2>
+              <h2 className="text-xl font-bold">LUUM AI Scribe Report</h2>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mt-0.5">
                 Ambient Post-Meeting Synthesis
               </p>
             </div>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            During this call, Talk2Me&apos;s ambient scribe captured key discussions without cluttering your live meeting view.
+            During this call, LUUM&apos;s ambient scribe captured key discussions without cluttering your live meeting view.
             {workspaceHref && ' You can review the full interactive transcript, assign follow-ups, and chat with AI about this meeting in your workspace.'}
           </p>
           {workspaceHref && (

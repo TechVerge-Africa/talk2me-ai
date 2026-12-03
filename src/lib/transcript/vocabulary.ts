@@ -1,5 +1,5 @@
 /**
- * Workspace Vocabulary System for Ghanaian speech & Talk2Me contextual domain keyterms.
+ * Workspace Vocabulary System for Ghanaian speech & LUUM contextual domain keyterms.
  * Grouped into structured categories to prioritize transcription accuracy in AssemblyAI Realtime.
  */
 
@@ -35,7 +35,7 @@ export const DEFAULT_WORKSPACE_VOCABULARY: WorkspaceVocabulary = {
     'Fiifi',
   ],
   companies: [
-    'Talk2Me',
+    'LUUM',
     'TechVerge',
     'TechVerge Africa',
     'Supabase',
@@ -46,7 +46,9 @@ export const DEFAULT_WORKSPACE_VOCABULARY: WorkspaceVocabulary = {
     'OpenAI',
   ],
   products: [
-    'Talk2Me AI',
+    'LUUM AI',
+    'LUUM',
+    'LUUM AI',
     'DeafMode',
     'SignShield',
     'Transcript Engine',

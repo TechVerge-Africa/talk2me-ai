@@ -301,8 +301,8 @@ export const WorkspaceService = {
         workspace_id: ws.id,
         channel_name: '# General',
         sender_id: 'talk2me-ai',
-        sender_name: 'Talk2Me AI',
-        content: `Welcome to ${ws.name}! 🚀 Use @Talk2Me anywhere in chat or visit the Talk2Me AI tab to query workspace meeting transcripts and team knowledge.`,
+        sender_name: 'LUUM AI',
+        content: `Welcome to ${ws.name}! 🚀 Use @LUUM anywhere in chat or visit the LUUM AI tab to query workspace meeting transcripts and team knowledge.`,
         is_ai: true,
         sources: ['Workspace Setup'],
       })
@@ -499,13 +499,13 @@ export const WorkspaceService = {
         memberName = profile?.full_name || 'New Member';
       }
 
-      const welcomeText = `🎉 Welcome @${memberName} to the workspace! 🚀 We're thrilled to have you here. I'm Talk2Me AI, your intelligent team co-pilot. Feel free to jump into any channel discussion, brainstorm ideas, plan features, or tag me @Talk2Me whenever you need assistance!`;
+      const welcomeText = `🎉 Welcome @${memberName} to the workspace! 🚀 We're thrilled to have you here. I'm LUUM AI, your intelligent team co-pilot. Feel free to jump into any channel discussion, brainstorm ideas, plan features, or tag me @LUUM whenever you need assistance!`;
 
       await this.sendWorkspaceMessage({
         workspaceId,
         channelName: '# General',
         senderId: 'talk2me-ai',
-        senderName: 'Talk2Me AI',
+        senderName: 'LUUM AI',
         content: welcomeText,
         isAi: true,
         sources: ['Automated AI Onboarding Welcome'],

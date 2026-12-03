@@ -70,7 +70,7 @@ export const ProfileService = {
   },
 
   /**
-   * Toggles Deaf Mode (Crucial for Talk2Me AI UX)
+   * Toggles Deaf Mode (Crucial for LUUM AI UX)
    */
   async setDeafMode(userId: string, enabled: boolean) {
     return this.updateSettings(userId, { deaf_mode: enabled });

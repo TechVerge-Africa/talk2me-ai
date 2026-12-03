@@ -33,8 +33,8 @@ const DOC_SECTIONS: DocSection[] = [
     title: 'Getting Started',
     icon: BookOpen,
     items: [
-      { slug: '', title: 'Introduction', description: 'Welcome to the Talk2Me AI platform and accessibility guide.' },
-      { slug: 'installation', title: 'PWA Installation', description: 'Install Talk2Me as a desktop or mobile application for offline support.' },
+      { slug: '', title: 'Introduction', description: 'Welcome to the LUUM AI platform and accessibility guide.' },
+      { slug: 'installation', title: 'PWA Installation', description: 'Install LUUM as a desktop or mobile application for offline support.' },
       { slug: 'lobby-setup', title: 'Lobby & Settings', description: 'Configure your mic, camera, and captions settings before joining.' }
     ]
   },
@@ -63,12 +63,12 @@ const DOC_SECTIONS: DocSection[] = [
 const DOC_CONTENTS: Record<string, React.ReactNode> = {
   '': (
     <div className="space-y-6">
-      <h1 className="text-4xl font-black tracking-tight text-foreground">Welcome to Talk2Me Docs</h1>
+      <h1 className="text-4xl font-black tracking-tight text-foreground">Welcome to LUUM Docs</h1>
       <p className="text-lg text-muted-foreground leading-relaxed">
-        Talk2Me is a secure, high-performance real-time video and audio communication platform. It is engineered to power virtual classrooms, medical consultations, corporate workspaces, live streams, and highly accessible e-learning portals. 
+        LUUM is a secure, high-performance real-time video and audio communication platform. It is engineered to power virtual classrooms, medical consultations, corporate workspaces, live streams, and highly accessible e-learning portals. 
       </p>
       <p className="text-sm text-muted-foreground leading-relaxed">
-        Talk2Me incorporates proprietary AI translation and real-time captioning in 80+ languages, enabling participants globally to collaborate without language or accessibility barriers.
+        LUUM incorporates proprietary AI translation and real-time captioning in 80+ languages, enabling participants globally to collaborate without language or accessibility barriers.
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6">
@@ -90,12 +90,12 @@ const DOC_CONTENTS: Record<string, React.ReactNode> = {
     <div className="space-y-6">
       <h1 className="text-4xl font-black tracking-tight text-foreground">PWA Installation Guide</h1>
       <p className="text-lg text-muted-foreground leading-relaxed">
-        Talk2Me includes native Progressive Web App (PWA) support. Installing the app provides zero-latency launch speeds, desktop notification permissions, and standalone window frames.
+        LUUM includes native Progressive Web App (PWA) support. Installing the app provides zero-latency launch speeds, desktop notification permissions, and standalone window frames.
       </p>
       <div className="space-y-4 pt-4">
         <h3 className="text-xl font-bold">Desktop Installation</h3>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          Open Talk2Me in Google Chrome or Microsoft Edge. Look for the <strong className="text-foreground">Install app</strong> icon in the address bar (right-hand side). Click install to add Talk2Me to your desktop shortcuts.
+          Open LUUM in Google Chrome or Microsoft Edge. Look for the <strong className="text-foreground">Install app</strong> icon in the address bar (right-hand side). Click install to add LUUM to your desktop shortcuts.
         </p>
         
         <h3 className="text-xl font-bold">Mobile Installation</h3>
@@ -133,7 +133,7 @@ const DOC_CONTENTS: Record<string, React.ReactNode> = {
           Push streams to: rtmp://live.talk2me.ai/app/STREAM_KEY
         </p>
         <p className="text-xs text-white/70 leading-relaxed">
-          Enable real-time AI overlay captions by subscribing to the Talk2Me Data Channels during the active session.
+          Enable real-time AI overlay captions by subscribing to the LUUM Data Channels during the active session.
         </p>
       </div>
     </div>
@@ -142,7 +142,7 @@ const DOC_CONTENTS: Record<string, React.ReactNode> = {
     <div className="space-y-6">
       <h1 className="text-4xl font-black tracking-tight text-foreground">Accessibility Keyboard Shortcuts</h1>
       <p className="text-lg text-muted-foreground leading-relaxed">
-        Talk2Me features strict keyboard-first navigation mappings (WCAG 3.0 AAA standard). Use the following hotkeys inside active meeting rooms:
+        LUUM features strict keyboard-first navigation mappings (WCAG 3.0 AAA standard). Use the following hotkeys inside active meeting rooms:
       </p>
       
       <div className="border border-border/50 rounded-2xl overflow-hidden bg-card/10">
@@ -183,7 +183,7 @@ const DOC_CONTENTS: Record<string, React.ReactNode> = {
     <div className="space-y-6">
       <h1 className="text-4xl font-black tracking-tight text-foreground">Deaf & Hard of Hearing Settings</h1>
       <p className="text-lg text-muted-foreground leading-relaxed">
-        Talk2Me incorporates specialized audio visualizers and sign-interpreter grids.
+        LUUM incorporates specialized audio visualizers and sign-interpreter grids.
       </p>
       <div className="space-y-4 text-sm text-muted-foreground leading-relaxed">
         <p>
@@ -199,7 +199,7 @@ const DOC_CONTENTS: Record<string, React.ReactNode> = {
     <div className="space-y-6">
       <h1 className="text-4xl font-black tracking-tight text-foreground">React SDK Integration</h1>
       <p className="text-lg text-muted-foreground leading-relaxed">
-        Talk2Me offers a high-level React SDK with pre-styled, responsive, accessibility-compliant components.
+        LUUM offers a high-level React SDK with pre-styled, responsive, accessibility-compliant components.
       </p>
       
       <div className="space-y-4">

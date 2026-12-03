@@ -19,6 +19,7 @@ function GoogleIcon({ className }: { className?: string }) {
 }
 import { AiWaveBackground } from "@/packages/ui/ai-effects";
 import { supabase } from '@/services/supabase/client';
+import { LuumLogo } from '@/components/marketing/LuumLogo';
 
 export default function AuthPage() {
   const [email, setEmail] = useState('');
@@ -325,17 +326,8 @@ export default function AuthPage() {
             <>
               {/* Header */}
               <div className="text-center mb-5 sm:mb-8 pt-1 sm:pt-0">
-                <Link href="/" className="inline-block mb-3 sm:mb-4">
-                  <img
-                    src="/assets/logo-light.png"
-                    alt="Talk2Me Logo"
-                    className="dark:hidden h-8 sm:h-10 w-auto object-contain mx-auto"
-                  />
-                  <img
-                    src="/assets/logo-dark.png"
-                    alt="Talk2Me Logo"
-                    className="hidden dark:block h-8 sm:h-10 w-auto object-contain mx-auto"
-                  />
+                <Link href="/" aria-label="LUUM Home" className="inline-flex justify-center mb-3 sm:mb-4">
+                  <LuumLogo size="lg" theme="auto" priority />
                 </Link>
                 <h1 className="text-xl sm:text-3xl md:text-4xl font-bold tracking-tight mb-1.5 sm:mb-2">
                   {isForgotPassword ? "Reset Password" : isSignUp ? "Create Account" : "Sign In"}

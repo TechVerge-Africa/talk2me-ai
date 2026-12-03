@@ -153,7 +153,7 @@ export function PlatformSection() {
           })}
         </div>
 
-        {/* Authentic Talk2Me Product Interface Frame */}
+        {/* Authentic LUUM Product Interface Frame */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -162,7 +162,7 @@ export function PlatformSection() {
           className="mt-8 rounded-2xl ring-1 ring-white/[0.12] bg-[#0B0F17] shadow-[0_36px_100px_rgba(0,0,0,0.72)] overflow-hidden"
         >
           <AnimatePresence mode="wait">
-            {/* MEET: Real Talk2Me Room + Live Transcript Sidebar */}
+            {/* MEET: Real LUUM Room + Live Transcript Sidebar */}
             {perspective === 'meet' && (
               <motion.div
                 key="perspective-meet"
@@ -267,7 +267,7 @@ export function PlatformSection() {
                     ))}
                   </div>
 
-                  {/* Real Talk2Me Circular Control Dock */}
+                  {/* Real LUUM Circular Control Dock */}
                   <div className="pt-2 flex items-center justify-center gap-2.5">
                     <span className="size-10 rounded-full bg-[#3c4043] text-white flex items-center justify-center">
                       <Mic aria-hidden="true" className="size-4" />
@@ -362,7 +362,7 @@ export function PlatformSection() {
               </motion.div>
             )}
 
-            {/* CONTINUE: Real Talk2Me Workspace Sidebar + Channel Chat + Action Board */}
+            {/* CONTINUE: Real LUUM Workspace Sidebar + Channel Chat + Action Board */}
             {perspective === 'continue' && (
               <motion.div
                 key="perspective-continue"
@@ -531,7 +531,7 @@ export function PlatformSection() {
               </motion.div>
             )}
 
-            {/* RECALL: Real Talk2Me AI Assistant & Shared Knowledge View */}
+            {/* RECALL: Real LUUM AI Assistant & Shared Knowledge View */}
             {perspective === 'recall' && (
               <motion.div
                 key="perspective-recall"
@@ -541,7 +541,7 @@ export function PlatformSection() {
                 transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                 className="grid grid-cols-1 lg:grid-cols-12 min-h-[520px] bg-[#0B0F17]"
               >
-                {/* Left: Talk2Me AI Assistant Thread */}
+                {/* Left: LUUM AI Assistant Thread */}
                 <div className="lg:col-span-7 p-6 sm:p-8 chat-grid-bg flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
                   <div className="space-y-6">
                     <div>

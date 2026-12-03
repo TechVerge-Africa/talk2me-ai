@@ -1,11 +1,13 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, ArrowRight, Loader2, KeyRound, Eye, EyeOff, CheckCircle2, X } from 'lucide-react';
+import { Lock, ArrowRight, Loader2, Eye, EyeOff, CheckCircle2, X } from 'lucide-react';
 import { AiWaveBackground } from "@/packages/ui/ai-effects";
 import { supabase } from '@/services/supabase/client';
+import { LuumLogo } from '@/components/marketing/LuumLogo';
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState('');
@@ -92,13 +94,9 @@ export default function ResetPasswordPage() {
 
           {/* Header */}
           <div className="text-center mb-5 sm:mb-8 pt-1 sm:pt-0 font-sans">
-            <motion.div
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              className="size-11 sm:size-14 rounded-xl bg-blue-600 flex items-center justify-center mx-auto mb-3 sm:mb-6 shadow-sm"
-            >
-              <KeyRound className="size-5 sm:size-6 text-white" />
-            </motion.div>
+            <Link href="/" aria-label="LUUM Home" className="inline-flex justify-center mb-4">
+              <LuumLogo size="lg" theme="auto" priority />
+            </Link>
             <h1 className="font-heading text-xl sm:text-3xl font-bold tracking-tight mb-1.5 sm:mb-2">
               Set New Password
             </h1>

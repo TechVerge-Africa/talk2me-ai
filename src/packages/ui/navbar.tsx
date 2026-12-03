@@ -9,6 +9,7 @@ import { useAuth } from "@/features/auth/use-auth";
 import { supabase } from "@/services/supabase/client";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { MarketingNavbar } from "@/components/marketing/MarketingNavbar";
+import { LuumLogo } from "@/components/marketing/LuumLogo";
 
 const NAV_ITEMS = [
   { label: "Product",      href: "/#product" },
@@ -29,22 +30,13 @@ function DesktopNav({ scrolled: _scrolled }: { scrolled: boolean }) {
   return (
     <div className="hidden lg:flex items-center justify-between h-[72px] w-full">
       {/* Logo Section */}
-      <Link href="/" className="flex items-center group flex-shrink-0">
+      <Link href="/" aria-label="LUUM Home" className="flex items-center group flex-shrink-0">
         <motion.div
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           className="h-10 flex items-center"
         >
-          <img
-            src="/assets/logo-light.png"
-            alt="Talk2Me Logo"
-            className="dark:hidden block h-10 w-auto object-contain"
-          />
-          <img
-            src="/assets/logo-dark.png"
-            alt="Talk2Me Logo"
-            className="hidden dark:block h-10 w-auto object-contain"
-          />
+          <LuumLogo size="md" theme="auto" priority />
         </motion.div>
       </Link>
 
@@ -143,17 +135,8 @@ function MobileNav({ open, onClose }: { open: boolean; onClose: () => void }) {
             className="fixed right-0 top-0 bottom-0 z-50 w-[85vw] max-w-[400px] bg-background shadow-2xl flex flex-col lg:hidden border-l border-border/50"
           >
             <div className="flex items-center justify-between p-7 border-b border-border/50">
-            <Link href="/" onClick={onClose} className="flex items-center">
-                <img
-                  src="/assets/logo-light.png"
-                  alt="Talk2Me Logo"
-                  className="dark:hidden block h-9 w-auto object-contain"
-                />
-                <img
-                  src="/assets/logo-dark.png"
-                  alt="Talk2Me Logo"
-                  className="hidden dark:block h-9 w-auto object-contain"
-                />
+            <Link href="/" onClick={onClose} aria-label="LUUM Home" className="flex items-center">
+                <LuumLogo size="md" theme="auto" />
               </Link>
               <button onClick={onClose} className="p-2 rounded-xl hover:bg-foreground/5">
                 <X className="w-6 h-6" />
@@ -276,17 +259,8 @@ export function Navbar() {
           <DesktopNav scrolled={scrolled} />
 
           <div className="flex lg:hidden items-center justify-between h-14">
-            <Link href="/" className="flex items-center">
-              <img
-                src="/assets/logo-light.png"
-                alt="Talk2Me Logo"
-                className="dark:hidden block h-9 w-auto object-contain"
-              />
-              <img
-                src="/assets/logo-dark.png"
-                alt="Talk2Me Logo"
-                className="hidden dark:block h-9 w-auto object-contain"
-              />
+            <Link href="/" aria-label="LUUM Home" className="flex items-center">
+              <LuumLogo size="sm" theme="auto" priority />
             </Link>
 
             <button

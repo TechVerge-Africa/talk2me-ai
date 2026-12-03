@@ -196,8 +196,8 @@ export function ChatPanel({
     const candidates: MentionCandidate[] = [
       {
         id: "ai-assistant",
-        handle: "Talk2Me AI",
-        name: "Talk2Me AI",
+        handle: "LUUM AI",
+        name: "LUUM AI",
         description: "AI Meeting Assistant (asks questions/summaries)",
         type: "ai",
       },
@@ -257,8 +257,8 @@ export function ChatPanel({
   };
 
   const insertAiMention = () => {
-    if (!input.includes("@Talk2Me AI")) {
-      setInput((prev) => `@Talk2Me AI ${prev.trim()}`);
+    if (!input.includes("@LUUM AI")) {
+      setInput((prev) => `@LUUM AI ${prev.trim()}`);
     }
   };
 
@@ -285,7 +285,7 @@ export function ChatPanel({
               <Sparkles className="size-5 text-indigo-600 dark:text-cyan-400" />
             </div>
             <p className="text-xs text-slate-600 dark:text-white/70 font-medium max-w-xs">
-              No messages yet. Write a message or type <button onClick={insertAiMention} className="text-indigo-600 dark:text-cyan-400 font-bold underline">@Talk2Me AI</button> to ask questions!
+              No messages yet. Write a message or type <button onClick={insertAiMention} className="text-indigo-600 dark:text-cyan-400 font-bold underline">@LUUM AI</button> to ask questions!
             </p>
           </div>
         ) : (
@@ -307,7 +307,10 @@ export function ChatPanel({
                 return isMe || isForMe;
               })
               .map((msg) => {
-              const isAi = msg.sender_id === "Talk2Me AI" || msg.sender_id === "talk2me_ai";
+              const isAi =
+                msg.sender_id === "LUUM AI" ||
+                msg.sender_id === "LUUM AI" ||
+                msg.sender_id === "talk2me_ai";
               const isMe =
                 !isAi &&
                 (msg.sender_id === "me" ||
@@ -326,7 +329,7 @@ export function ChatPanel({
                       {isAi ? (
                         <span className="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 font-extrabold flex items-center gap-1 text-[10px] shadow-xs">
                           <Sparkles className="size-3 text-cyan-500 animate-pulse" />
-                          Talk2Me AI
+                          LUUM AI
                         </span>
                       ) : isMe ? (
                         <span className="text-indigo-600 dark:text-cyan-400 font-extrabold">You</span>
@@ -371,9 +374,9 @@ export function ChatPanel({
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Recipient Selector + Quick @Talk2Me AI button + Input */}
+      {/* Recipient Selector + Quick @LUUM AI button + Input */}
       <div className="mt-3.5 relative flex flex-col gap-2">
-        {/* Quick @Talk2Me AI prompt chip */}
+        {/* Quick @LUUM AI prompt chip */}
         <div className="flex items-center justify-between gap-2 px-1">
           <button
             type="button"
@@ -381,7 +384,7 @@ export function ChatPanel({
             className="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-cyan-500/10 hover:bg-indigo-100 dark:hover:bg-cyan-500/20 border border-indigo-200 dark:border-cyan-500/30 text-indigo-600 dark:text-cyan-300 text-[10px] font-bold tracking-wider flex items-center gap-1 transition-all active:scale-95 cursor-pointer"
           >
             <Sparkles className="size-3 text-indigo-500 dark:text-cyan-400" />
-            <span>@Talk2Me AI</span>
+            <span>@LUUM AI</span>
           </button>
           <span className="text-[9px] text-slate-400 dark:text-white/40 font-mono">Ask questions or summary</span>
         </div>
@@ -476,7 +479,7 @@ export function ChatPanel({
           {isTranscribing ? (
             <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-600 dark:text-cyan-300 text-xs font-bold animate-pulse">
               <Loader2 className="size-4 animate-spin text-cyan-500" />
-              <span>Transcribing voice note with Talk2Me AI...</span>
+              <span>Transcribing voice note with LUUM AI...</span>
             </div>
           ) : isRecording ? (
             <div className="flex items-center justify-between gap-2 px-2 py-1 bg-red-500/10 border border-red-500/30 rounded-xl animate-in fade-in duration-150">

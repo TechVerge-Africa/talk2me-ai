@@ -788,10 +788,10 @@ export function useMeeting(
 
     publishRoomData(room.localParticipant, msg as unknown as Record<string, unknown>, publishOptions);
 
-    // Check if user mentioned @Talk2Me AI or @ai or @talk2me
-    const isAiMentioned = /@talk2me|@ai|@assistant/i.test(content);
+    // Check if user mentioned @LUUM AI or @ai or @luum (and legacy @talk2me)
+    const isAiMentioned = /@luum|@talk2me|@ai|@assistant/i.test(content);
     if (isAiMentioned) {
-      const cleanQuery = content.replace(/@talk2me\s*ai|@talk2me|@ai|@assistant/gi, '').trim();
+      const cleanQuery = content.replace(/@luum\s*ai|@luum|@talk2me\s*ai|@talk2me|@ai|@assistant/gi, '').trim();
 
       fetch('/api/ai/chat', {
         method: 'POST',
@@ -808,7 +808,7 @@ export function useMeeting(
             const aiMsg: Message = {
               id: generateId('ai_chat'),
               meeting_id: roomCode,
-              sender_id: 'Talk2Me AI',
+              sender_id: 'LUUM AI',
               recipient_id: recipientId && recipientId !== 'everyone' ? recipientId : undefined,
               content: data.text,
               type: 'chat',
@@ -820,7 +820,7 @@ export function useMeeting(
             MeetingService.saveMeetingMessage({
               room_code: roomCode,
               meeting_id: meetingDbId || undefined,
-              sender_id: 'Talk2Me AI',
+              sender_id: 'LUUM AI',
               recipient_id: aiMsg.recipient_id,
               content: data.text,
               type: 'chat',
@@ -831,7 +831,7 @@ export function useMeeting(
             }
           }
         })
-        .catch((err) => console.error('Talk2Me AI Chat error:', err));
+        .catch((err) => console.error('LUUM AI Chat error:', err));
     }
   }, [room, roomCode, meetingDbId, isAdmitted, canonicalTranscripts, messages]);
 

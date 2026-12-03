@@ -41,7 +41,7 @@ export const SmsService = {
       return { success: false, error: 'ARKESEL_API_KEY missing' };
     }
 
-    const sender = process.env.ARKESEL_SENDER_ID || 'Talk2Me';
+    const sender = process.env.ARKESEL_SENDER_ID || 'LUUM';
 
     // Normalize all recipient phone numbers
     const validRecipients = params.recipients
@@ -90,8 +90,8 @@ export const SmsService = {
   async sendMeetingReminderSms(phoneNumber: string, payload: MeetingReminderPayload) {
     const isStartingNow = payload.reminderType === 'start';
     const message = isStartingNow
-      ? `Talk2Me: "${payload.meetingTitle}" is starting now! Join: ${payload.joinUrl}`
-      : `Talk2Me: Reminder - "${payload.meetingTitle}" starts in 15 mins. Join: ${payload.joinUrl}`;
+      ? `LUUM: "${payload.meetingTitle}" is starting now! Join: ${payload.joinUrl}`
+      : `LUUM: Reminder - "${payload.meetingTitle}" starts in 15 mins. Join: ${payload.joinUrl}`;
 
     return this.sendSms({
       recipients: [phoneNumber],
@@ -107,7 +107,7 @@ export const SmsService = {
       ? payload.content.substring(0, 67) + '...' 
       : payload.content;
 
-    const message = `Talk2Me URGENT [${payload.workspaceName} #${payload.channelName}] ${payload.senderName}: "${snippet}" Open: ${payload.actionUrl}`;
+    const message = `LUUM URGENT [${payload.workspaceName} #${payload.channelName}] ${payload.senderName}: "${snippet}" Open: ${payload.actionUrl}`;
 
     return this.sendSms({
       recipients: [phoneNumber],

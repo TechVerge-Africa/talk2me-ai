@@ -18,7 +18,7 @@ export const EmailService = {
       return { success: false, error: 'RESEND_API_KEY missing' };
     }
 
-    const from = process.env.RESEND_FROM_EMAIL || 'Talk2Me AI <onboarding@resend.dev>';
+    const from = process.env.RESEND_FROM_EMAIL || 'LUUM AI <onboarding@resend.dev>';
 
     try {
       const response = await fetch(RESEND_API_URL, {
@@ -56,7 +56,7 @@ export const EmailService = {
   async sendMeetingReminder(toEmail: string, recipientName: string, payload: MeetingReminderPayload) {
     const isStartingNow = payload.reminderType === 'start';
     const subject = isStartingNow
-      ? `🔴 Starting Now: ${payload.meetingTitle} on Talk2Me AI`
+      ? `🔴 Starting Now: ${payload.meetingTitle} on LUUM AI`
       : `⏰ Reminder: ${payload.meetingTitle} starts in 15 minutes`;
 
     const formattedTime = new Date(payload.scheduledAt).toLocaleTimeString([], {
@@ -79,7 +79,7 @@ export const EmailService = {
               <table width="100%">
                 <tr>
                   <td>
-                    <span style="display: inline-block; background-color: #4f46e5; color: #ffffff; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Talk2Me AI</span>
+                    <span style="display: inline-block; background-color: #4f46e5; color: #ffffff; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">LUUM AI</span>
                     <h1 style="margin: 12px 0 4px 0; font-size: 22px; font-weight: 800; color: #ffffff; letter-spacing: -0.025em;">
                       ${isStartingNow ? 'Your meeting is starting now!' : 'Upcoming Meeting in 15 Minutes'}
                     </h1>
@@ -135,7 +135,7 @@ export const EmailService = {
               </table>
 
               <p style="margin: 28px 0 0 0; font-size: 13px; line-height: 1.5; color: #64748b; text-align: center;">
-                Need live captioning or sign language assistance? Talk2Me AI has built-in real-time captions and deaf mode.
+                Need live captioning or sign language assistance? LUUM AI has built-in real-time captions and deaf mode.
               </p>
             </td>
           </tr>
@@ -143,7 +143,7 @@ export const EmailService = {
           <tr>
             <td style="padding: 20px 32px; background-color: #0d131f; border-top: 1px solid #1e293b; text-align: center;">
               <p style="margin: 0; font-size: 12px; color: #64748b;">
-                You received this email because you are a member of Talk2Me AI workspace. 
+                You received this email because you are a member of LUUM AI workspace. 
                 Manage your notification preferences in your dashboard settings.
               </p>
             </td>

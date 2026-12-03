@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
     }).join('\n');
 
     const prompt = `
-You are an expert AI meeting analyst for Talk2Me AI.
+You are an expert AI meeting analyst for LUUM AI.
 Analyze the following Canonical Transcript from a meeting and categorize key conversational statements.
 
 Categorize each items into EXACTLY one of these categories:

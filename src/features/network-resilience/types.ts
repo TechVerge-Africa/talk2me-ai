@@ -1,5 +1,5 @@
 /**
- * Talk2Me Adaptive Network Resilience Engine
+ * LUUM Adaptive Network Resilience Engine
  * Core Type Definitions & Interfaces
  */
 

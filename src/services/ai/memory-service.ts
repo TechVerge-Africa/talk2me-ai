@@ -16,7 +16,7 @@ export const AiMemoryService = {
     if (!text || !text.trim()) return [];
 
     const prompt = `
-You are Talk2Me AI's Memory Synthesis Engine.
+You are LUUM AI's Memory Synthesis Engine.
 Analyze the following ${contextType === 'transcript' ? 'Meeting Transcript' : 'Workspace Discussion'} and extract long-term memory items that should be remembered by the team's AI assistant across future meetings and chats.
 
 Extract ONLY important long-term facts, technical specs, architectural decisions, user preferences, project guidelines, or major action items. Ignore trivial small talk.
