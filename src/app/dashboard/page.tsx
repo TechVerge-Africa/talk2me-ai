@@ -4935,322 +4935,242 @@ function DashboardContent() {
       {/* ── CREATE / SCHEDULE WORKSPACE MEETING MODAL ── */}
       <AnimatePresence>
         {showMeetingModal && (
-          <div className="fixed inset-0 z-50 grid place-items-center p-4 bg-slate-950/75 backdrop-blur-sm overflow-y-auto">
+          <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#17221E]/35 p-4">
             <motion.div
-              initial={{ scale: 0.95, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-6 my-8"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="meeting-modal-title"
+              className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-card p-5 text-foreground shadow-2xl sm:p-6"
             >
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="size-10 rounded-2xl bg-indigo-600/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 grid place-items-center">
-                    <Video className="size-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                      {activeWorkspaceId ? 'Workspace Meeting' : 'New Meeting'}
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Configure instant call or scheduled workspace sync
-                    </p>
-                  </div>
+              <div className="mb-5 flex items-start justify-between gap-4">
+                <div>
+                  <h2 id="meeting-modal-title" className="font-heading text-xl font-semibold tracking-[-0.03em]">
+                    {meetingModalMode === 'instant' ? 'Start a meeting' : 'Schedule a meeting'}
+                  </h2>
+                  {activeWorkspaceId && <p className="mt-1 text-sm text-muted-foreground">{currentWorkspaceData?.workspace.name}</p>}
                 </div>
                 <button
+                  type="button"
                   onClick={() => setShowMeetingModal(false)}
-                  className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
+                  aria-label="Close meeting setup"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  <X className="size-4" />
+                  <X aria-hidden="true" className="size-4" />
                 </button>
               </div>
 
-              <form onSubmit={handleSaveWorkspaceMeetingModal} className="space-y-5">
-                {/* Meeting Type Selector (Instant vs Scheduled) */}
-                <div>
-                  <label className="text-xs font-black uppercase tracking-wider text-slate-400 block mb-2">Meeting Type</label>
-                  <div className="grid grid-cols-2 gap-3 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/50">
+              <form onSubmit={handleSaveWorkspaceMeetingModal} className="space-y-4">
+                <div className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-muted p-1" role="group" aria-label="Meeting timing">
                     <button
                       type="button"
                       onClick={() => setMeetingModalMode('instant')}
-                      className={`py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${
+                      aria-pressed={meetingModalMode === 'instant'}
+                      className={`min-h-10 rounded-lg px-3 text-sm font-semibold transition ${
                         meetingModalMode === 'instant'
-                          ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/80 dark:border-slate-700'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                          ? 'bg-card text-foreground shadow-sm'
+                          : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
-                      <Video className="size-4" /> Start Instant
+                      Start now
                     </button>
                     <button
                       type="button"
                       onClick={() => setMeetingModalMode('scheduled')}
-                      className={`py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${
+                      aria-pressed={meetingModalMode === 'scheduled'}
+                      className={`min-h-10 rounded-lg px-3 text-sm font-semibold transition ${
                         meetingModalMode === 'scheduled'
-                          ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/80 dark:border-slate-700'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                          ? 'bg-card text-foreground shadow-sm'
+                          : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
-                      <Calendar className="size-4" /> Schedule Later
+                      Schedule
                     </button>
-                  </div>
                 </div>
 
-                {/* Meeting Title */}
                 <div>
-                  <label className="text-xs font-black uppercase tracking-wider text-slate-400 block mb-1.5">Meeting Title</label>
+                  <label htmlFor="meeting-title" className="mb-1.5 block text-sm font-medium">Meeting name</label>
                   <input
+                    id="meeting-title"
                     type="text"
                     value={meetingModalTitle}
                     onChange={(e) => setMeetingModalTitle(e.target.value)}
-                    placeholder="e.g. Weekly Product & Architecture Sync"
-                    className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                    placeholder="e.g. Weekly team sync"
+                    className="w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-ring focus:ring-4 focus:ring-ring/15"
                   />
                 </div>
 
-                {/* Data Privacy & AI Storage Mode */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-black uppercase tracking-wider text-slate-400 block">
-                      Data Retention & AI Mode
-                    </label>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {/* Ephemeral / Private */}
+                <fieldset className="space-y-2">
+                  <legend className="mb-2 text-sm font-medium">Save meeting notes</legend>
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => setMeetingModalStorageMode('ephemeral')}
-                      className={`p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between gap-2.5 ${
+                      aria-pressed={meetingModalStorageMode === 'ephemeral'}
+                      className={`rounded-xl border p-3 text-left transition ${
                         meetingModalStorageMode === 'ephemeral'
-                          ? 'border-amber-500/80 bg-amber-500/10 shadow-xs ring-1 ring-amber-500/40'
-                          : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700'
+                          ? 'border-primary bg-secondary'
+                          : 'border-border bg-card hover:bg-muted'
                       }`}
                     >
-                      <div>
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <div className="flex items-center gap-1.5 font-black text-xs text-slate-900 dark:text-white">
-                            <Shield className="size-3.5 text-amber-500" /> Private / Off-the-Record
-                          </div>
-                          {meetingModalStorageMode === 'ephemeral' && (
-                            <span className="size-2 rounded-full bg-amber-500 shadow-xs" />
-                          )}
-                        </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-                          For quick 1:1s or audience broadcasts. Live captions run in-call, but zero transcripts or summaries are saved.
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1.5 pt-1">
-                        <span className="text-[9px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                          No Logs Saved
-                        </span>
-                        <span className="text-[9px] font-bold px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400">
-                          Zero Footprint
-                        </span>
-                      </div>
+                      <span className="block text-sm font-semibold">Private</span>
+                      <span className="mt-1 block text-xs leading-5 text-muted-foreground">Don&apos;t save transcript or summary.</span>
                     </button>
 
-                    {/* Persistent / Smart AI Sync */}
                     <button
                       type="button"
                       onClick={() => setMeetingModalStorageMode('persistent')}
-                      className={`p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between gap-2.5 ${
+                      aria-pressed={meetingModalStorageMode === 'persistent'}
+                      className={`rounded-xl border p-3 text-left transition ${
                         meetingModalStorageMode === 'persistent'
-                          ? 'border-indigo-500/80 bg-indigo-500/10 shadow-xs ring-1 ring-indigo-500/40'
-                          : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700'
+                          ? 'border-primary bg-secondary'
+                          : 'border-border bg-card hover:bg-muted'
                       }`}
                     >
-                      <div>
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <div className="flex items-center gap-1.5 font-black text-xs text-slate-900 dark:text-white">
-                            <Sparkles className="size-3.5 text-indigo-500" /> Smart AI Meeting
-                          </div>
-                          {meetingModalStorageMode === 'persistent' && (
-                            <span className="size-2 rounded-full bg-indigo-500 shadow-xs" />
-                          )}
-                        </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-                          For team syncs & reviews. Transcripts, AI summaries, action items, and searchable history are preserved.
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1.5 pt-1">
-                        <span className="text-[9px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
-                          AI Summaries
-                        </span>
-                        <span className="text-[9px] font-bold px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400">
-                          Saved to History
-                        </span>
-                      </div>
+                      <span className="block text-sm font-semibold">Save notes</span>
+                      <span className="mt-1 block text-xs leading-5 text-muted-foreground">Keep transcript and summary.</span>
                     </button>
                   </div>
-                </div>
+                </fieldset>
 
-                {/* Scheduled Date/Time Input */}
                 {meetingModalMode === 'scheduled' && (
                   <div>
-                    <label className="text-xs font-black uppercase tracking-wider text-slate-400 block mb-1.5">Schedule Date & Time</label>
+                    <label htmlFor="meeting-date" className="mb-1.5 block text-sm font-medium">Date and time</label>
                     <input
+                      id="meeting-date"
                       type="datetime-local"
                       value={meetingModalDate}
                       onChange={(e) => setMeetingModalDate(e.target.value)}
                       required
-                      className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                      className="w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition focus:border-ring focus:ring-4 focus:ring-ring/15"
                     />
                   </div>
                 )}
 
-                {/* Access Level Selector (Members Only vs Open to Outsiders) */}
                 {activeWorkspaceId && (
-                  <div className="space-y-2.5 p-4 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/60 dark:border-indigo-900/40">
-                    <label className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block">
-                      Workspace Access Privacy
-                    </label>
-
-                    <div className="grid grid-cols-2 gap-3">
+                  <fieldset className="space-y-2">
+                    <legend className="mb-2 text-sm font-medium">Who can join?</legend>
+                    <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
                         onClick={() => setMeetingModalAccessLevel('members_only')}
-                        className={`p-3 rounded-xl border text-left transition flex flex-col gap-1 ${
+                        aria-pressed={meetingModalAccessLevel === 'members_only'}
+                        className={`rounded-xl border p-3 text-left transition ${
                           meetingModalAccessLevel === 'members_only'
-                            ? 'border-indigo-500 bg-white dark:bg-slate-900 shadow-xs'
-                            : 'border-slate-200 dark:border-slate-800 bg-transparent text-slate-500'
+                            ? 'border-primary bg-secondary'
+                            : 'border-border bg-card hover:bg-muted'
                         }`}
                       >
-                        <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900 dark:text-white">
-                          <Lock className="size-3.5 text-amber-500" /> Members Only
-                        </div>
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
-                          Only approved workspace members can enter.
-                        </span>
+                        <span className="block text-sm font-semibold">Members</span>
+                        <span className="mt-1 block text-xs leading-5 text-muted-foreground">Workspace members only.</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setMeetingModalAccessLevel('open')}
-                        className={`p-3 rounded-xl border text-left transition flex flex-col gap-1 ${
+                        aria-pressed={meetingModalAccessLevel === 'open'}
+                        className={`rounded-xl border p-3 text-left transition ${
                           meetingModalAccessLevel === 'open'
-                            ? 'border-indigo-500 bg-white dark:bg-slate-900 shadow-xs'
-                            : 'border-slate-200 dark:border-slate-800 bg-transparent text-slate-500'
+                            ? 'border-primary bg-secondary'
+                            : 'border-border bg-card hover:bg-muted'
                         }`}
                       >
-                        <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900 dark:text-white">
-                          <Globe className="size-3.5 text-emerald-500" /> Allow Outsiders
-                        </div>
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
-                          Open to guests & external participants with code.
-                        </span>
+                        <span className="block text-sm font-semibold">Anyone with link</span>
+                        <span className="mt-1 block text-xs leading-5 text-muted-foreground">Guests can join with the code.</span>
                       </button>
                     </div>
-                  </div>
+                  </fieldset>
                 )}
 
-                {/* Target Team Work Board Selector */}
                 {activeWorkspaceId && workspaceBoardsList.length > 0 && (
                   <div>
-                    <label className="text-xs font-black uppercase tracking-wider text-slate-400 block mb-1.5">
-                      Connected Team Work Board
-                    </label>
+                    <label htmlFor="meeting-board" className="mb-1.5 block text-sm font-medium">Add action items to</label>
                     <select
+                      id="meeting-board"
                       value={meetingModalBoardId}
                       onChange={(e) => setMeetingModalBoardId(e.target.value)}
-                      className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+                      className="w-full cursor-pointer rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-ring focus:ring-4 focus:ring-ring/15"
                     >
                       {workspaceBoardsList.map((b) => (
-                        <option key={b.id} value={b.id} className="bg-white dark:bg-slate-900">
-                          {b.name} (Alerts {b.target_channel_name} on done)
-                        </option>
+                        <option key={b.id} value={b.id}>{b.name}</option>
                       ))}
                     </select>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-                      Confirmed tasks and milestones from this meeting will automatically land on this board.
-                    </p>
                   </div>
                 )}
 
-                {/* Moderation Toggles */}
-                <div className="space-y-3 pt-1">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">Require Host Approval</div>
-                      <div className="text-[10px] text-slate-500 leading-snug">Participants wait in lobby until admitted.</div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setMeetingModalRequireApproval(v => !v)}
-                      className={`relative inline-flex h-5 w-10 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                        meetingModalRequireApproval ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'
-                      }`}
-                    >
-                      <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 ease-in-out ${
-                        meetingModalRequireApproval ? 'translate-x-5' : 'translate-x-0'
-                      }`} />
-                    </button>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">Allow Screen Share</div>
-                      <div className="text-[10px] text-slate-500 leading-snug">Permit non-host members to share screens.</div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setMeetingModalAllowScreenShare(v => !v)}
-                      className={`relative inline-flex h-5 w-10 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                        meetingModalAllowScreenShare ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'
-                      }`}
-                    >
-                      <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 ease-in-out ${
-                        meetingModalAllowScreenShare ? 'translate-x-5' : 'translate-x-0'
-                      }`} />
-                    </button>
-                  </div>
-
-                  {/* SMS & Email Meeting Reminder Option */}
-                  {meetingModalMode === 'scheduled' && (
-                    <div className="flex items-center justify-between gap-4 p-3 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/50">
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                          <Bell className="size-3.5 text-indigo-500" />
-                          Send SMS & Email Reminders
-                        </div>
-                        <div className="text-[10px] text-slate-500 dark:text-slate-400 leading-snug">
-                          Alerts workspace members 15 mins prior & when meeting starts via preferred channels.
-                        </div>
-                      </div>
+                <details className="group rounded-xl border border-border">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3.5 text-sm font-medium marker:hidden">
+                    More options
+                    <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div className="space-y-3 border-t border-border px-3.5 py-3">
+                    <div className="flex items-center justify-between gap-4 text-sm">
+                      <span>Require host approval</span>
                       <button
                         type="button"
-                        onClick={() => setMeetingModalSendReminders(v => !v)}
-                        className={`relative inline-flex h-5 w-10 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                          meetingModalSendReminders ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'
-                        }`}
+                        role="switch"
+                        aria-label="Require host approval"
+                        aria-checked={meetingModalRequireApproval}
+                        onClick={() => setMeetingModalRequireApproval((value) => !value)}
+                        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${meetingModalRequireApproval ? 'bg-primary' : 'bg-slate-300 dark:bg-slate-700'}`}
                       >
-                        <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 ease-in-out ${
-                          meetingModalSendReminders ? 'translate-x-5' : 'translate-x-0'
-                        }`} />
+                        <span className={`size-5 rounded-full bg-white shadow-sm transition-transform ${meetingModalRequireApproval ? 'translate-x-5' : 'translate-x-0.5'}`} />
                       </button>
                     </div>
-                  )}
-                </div>
+                    <div className="flex items-center justify-between gap-4 text-sm">
+                      <span>Allow screen sharing</span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-label="Allow screen sharing"
+                        aria-checked={meetingModalAllowScreenShare}
+                        onClick={() => setMeetingModalAllowScreenShare((value) => !value)}
+                        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${meetingModalAllowScreenShare ? 'bg-primary' : 'bg-slate-300 dark:bg-slate-700'}`}
+                      >
+                        <span className={`size-5 rounded-full bg-white shadow-sm transition-transform ${meetingModalAllowScreenShare ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                      </button>
+                    </div>
+                    {meetingModalMode === 'scheduled' && (
+                      <div className="flex items-center justify-between gap-4 text-sm">
+                        <span>Send meeting reminders</span>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-label="Send meeting reminders"
+                          aria-checked={meetingModalSendReminders}
+                          onClick={() => setMeetingModalSendReminders((value) => !value)}
+                          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${meetingModalSendReminders ? 'bg-primary' : 'bg-slate-300 dark:bg-slate-700'}`}
+                        >
+                          <span className={`size-5 rounded-full bg-white shadow-sm transition-transform ${meetingModalSendReminders ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </details>
 
-                <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+                <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
                   <button
                     type="button"
                     onClick={() => setShowMeetingModal(false)}
-                    className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-700"
+                    className="rounded-full px-4 py-2.5 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmittingMeetingModal}
-                    className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs flex items-center gap-2 shadow-lg shadow-indigo-500/20 disabled:opacity-50"
+                    className="luum-button inline-flex min-h-11 items-center gap-2 bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isSubmittingMeetingModal ? (
                       <>
                         <Loader2 className="size-4 animate-spin" />
-                        Processing...
+                        {meetingModalMode === 'instant' ? 'Starting…' : 'Scheduling…'}
                       </>
                     ) : (
                       <>
-                        {meetingModalMode === 'instant' ? 'Start Meeting Now' : 'Schedule Meeting'}
+                        {meetingModalMode === 'instant' ? 'Start meeting' : 'Schedule meeting'}
                         <ArrowRight className="size-4" />
                       </>
                     )}

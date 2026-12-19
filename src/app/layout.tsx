@@ -91,7 +91,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-background text-foreground font-sans selection:bg-[#CDE8D7] transition-colors duration-200">
+      <body className="min-h-full flex flex-col bg-background text-foreground font-sans selection:bg-[#E5E2FA] transition-colors duration-200">
         <ThemeProvider>
           <PwaRegister />
           <InstallAppPrompt />
