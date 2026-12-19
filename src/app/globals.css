@@ -40,6 +40,34 @@
 
 @import "tw-animate-css";
 
+@keyframes luum-globe-rotation {
+  from { transform: perspective(1200px) rotateY(0deg); }
+  to { transform: perspective(1200px) rotateY(360deg); }
+}
+
+@keyframes luum-signal-flow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -22; }
+}
+
+.luum-globe-turn {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: luum-globe-rotation 36s linear infinite;
+  backface-visibility: hidden;
+}
+
+.luum-signal-flow {
+  animation: luum-signal-flow 3.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luum-globe-turn,
+  .luum-signal-flow {
+    animation: none;
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -92,11 +120,11 @@
 
   --cream: #F7F7F4;
   --charcoal: #17221E;
-  --indigo: #244B36;
-  --cyan: #4C8062;
+  --indigo: #5145D4;
+  --cyan: #11B9D1;
 
-  --bridge-indigo: #244B36;
-  --bridge-cyan: #4C8062;
+  --bridge-indigo: #5145D4;
+  --bridge-cyan: #11B9D1;
 
   --background: #F7F7F4;
   --foreground: #17221E;
@@ -104,36 +132,36 @@
   --card-foreground: #17221E;
   --popover: #FFFFFF;
   --popover-foreground: #17221E;
-  --primary: #244B36;
+  --primary: #5145D4;
   --primary-foreground: #FFFFFF;
-  --secondary: #EAF0EA;
-  --secondary-foreground: #26352C;
+  --secondary: #F0EEFA;
+  --secondary-foreground: #30294F;
   --muted: #EFF2ED;
   --muted-foreground: #68716B;
-  --accent: #4C8062;
+  --accent: #11B9D1;
   --accent-foreground: #FFFFFF;
   --destructive: #DC2626;
   --destructive-foreground: #FFFFFF;
   --border: #E1E5DE;
   --input: #D8DDD7;
-  --ring: #4C8062;
+  --ring: #5145D4;
 
-  --color-indigo-50: #eef3ee;
-  --color-indigo-100: #dce8dd;
-  --color-indigo-200: #c5d7c8;
-  --color-indigo-300: #a7c2ad;
-  --color-indigo-400: #83a98e;
-  --color-indigo-500: #638d70;
-  --color-indigo-600: #244b36;
-  --color-indigo-700: #193d2b;
-  --color-indigo-800: #183225;
-  --color-indigo-900: #15291f;
-  --color-blue-500: #638d70;
-  --color-blue-600: #244b36;
-  --color-blue-700: #193d2b;
-  --color-cyan-400: #83a98e;
-  --color-cyan-500: #638d70;
-  --color-cyan-600: #426453;
+  --color-indigo-50: #f2f1fc;
+  --color-indigo-100: #e5e2fa;
+  --color-indigo-200: #cbc5f4;
+  --color-indigo-300: #afa6ed;
+  --color-indigo-400: #8c7fe4;
+  --color-indigo-500: #7062db;
+  --color-indigo-600: #5145d4;
+  --color-indigo-700: #4237bb;
+  --color-indigo-800: #392f9e;
+  --color-indigo-900: #302882;
+  --color-blue-500: #3d74e8;
+  --color-blue-600: #5145d4;
+  --color-blue-700: #4237bb;
+  --color-cyan-400: #3ec9d9;
+  --color-cyan-500: #11b9d1;
+  --color-cyan-600: #078aa5;
   --color-slate-50: #f7f7f4;
   --color-slate-100: #eff2ed;
   --color-slate-200: #e1e5de;
@@ -157,39 +185,39 @@
   --card-foreground: #F7F7F4;
   --popover: #202D25;
   --popover-foreground: #F7F7F4;
-  --primary: #83A98E;
+  --primary: #6758D5;
   --primary-foreground: #FFFFFF;
-  --secondary: #2A392F;
+  --secondary: #302B49;
   --secondary-foreground: #F7F7F4;
-  --muted: #2A392F;
+  --muted: #302B49;
   --muted-foreground: #B5C0B7;
-  --accent: #83A98E;
+  --accent: #56D0DD;
   --accent-foreground: #17221E;
   --border: #39483E;
   --input: #39483E;
-  --ring: #83A98E;
+  --ring: #8C7FE4;
 
-  --indigo: #83A98E;
-  --cyan: #A7C2AD;
-  --bridge-indigo: #83A98E;
-  --bridge-cyan: #A7C2AD;
+  --indigo: #6758D5;
+  --cyan: #56D0DD;
+  --bridge-indigo: #6758D5;
+  --bridge-cyan: #56D0DD;
 
-  --color-indigo-50: #26382c;
-  --color-indigo-100: #314836;
-  --color-indigo-200: #44634a;
-  --color-indigo-300: #638d70;
-  --color-indigo-400: #83a98e;
-  --color-indigo-500: #a7c2ad;
-  --color-indigo-600: #83a98e;
-  --color-indigo-700: #a7c2ad;
-  --color-indigo-800: #c5d7c8;
-  --color-indigo-900: #dce8dd;
-  --color-blue-500: #a7c2ad;
-  --color-blue-600: #83a98e;
-  --color-blue-700: #638d70;
-  --color-cyan-400: #c5d7c8;
-  --color-cyan-500: #a7c2ad;
-  --color-cyan-600: #83a98e;
+  --color-indigo-50: #302b49;
+  --color-indigo-100: #3a345a;
+  --color-indigo-200: #4c446f;
+  --color-indigo-300: #695f91;
+  --color-indigo-400: #897ec0;
+  --color-indigo-500: #786adc;
+  --color-indigo-600: #6758d5;
+  --color-indigo-700: #5748c9;
+  --color-indigo-800: #c4bbff;
+  --color-indigo-900: #e8e5ff;
+  --color-blue-500: #8cb2ff;
+  --color-blue-600: #6758d5;
+  --color-blue-700: #5748c9;
+  --color-cyan-400: #8ce3eb;
+  --color-cyan-500: #56d0dd;
+  --color-cyan-600: #32aebb;
   --color-slate-50: #f7f7f4;
   --color-slate-100: #eff2ed;
   --color-slate-200: #e5eae6;
@@ -237,7 +265,7 @@
 }
 
 .luum-button:focus-visible {
-  outline: 2px solid #244b36;
+  outline: 2px solid #5145d4;
   outline-offset: 4px;
 }
 
