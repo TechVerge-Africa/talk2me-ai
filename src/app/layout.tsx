@@ -6,20 +6,20 @@ import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
 export const viewport: Viewport = {
-  themeColor: "#05080F",
+  themeColor: "#F7F7F4",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
 };
 
 export const metadata: Metadata = {
-  title: "LUUM — Intelligent Communication Infrastructure",
+  title: "LUUM AI — Communication that works for everyone",
   description:
-    "We are building intelligent communication infrastructure that adapts to networks, understands people and remembers what matters.",
+    "LUUM AI helps teams stay connected, understand natural speech across accents and languages, and keep decisions from getting lost after a meeting.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "LUUM",
+    title: "LUUM AI",
   },
   formatDetection: {
     telephone: false,
@@ -34,7 +34,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className="h-full antialiased dark motion-safe:scroll-smooth"
+      className="h-full antialiased motion-safe:scroll-smooth"
       suppressHydrationWarning
     >
       <head>
@@ -91,7 +91,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-background text-foreground font-sans selection:bg-indigo-600/30 transition-colors duration-200">
+      <body className="min-h-full flex flex-col bg-background text-foreground font-sans selection:bg-[#CDE8D7] transition-colors duration-200">
         <ThemeProvider>
           <PwaRegister />
           <InstallAppPrompt />

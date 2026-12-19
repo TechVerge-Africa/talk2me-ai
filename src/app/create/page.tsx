@@ -5,13 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Copy, Share2, ArrowRight, Check, Loader2, Phone, Users, Radio, Video } from "lucide-react";
-import { AiWaveBackground } from "@/packages/ui/ai-effects";
 import { QrBlock } from "@/packages/ui/qr-block";
 import { generateRoomCode, roomShareUrl } from "@/packages/shared/rooms";
 import { useAuth } from "@/features/auth/use-auth";
 import { MeetingService } from "@/services/supabase/meetings";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
-import { GradientBackground } from "@/components/ui/gradient-background";
 
 export default function CreatePage() {
   const code = useMemo(() => generateRoomCode(), []);
@@ -85,9 +83,6 @@ export default function CreatePage() {
 
   return (
     <main className="relative min-h-screen w-full pt-20 pb-20 lg:pt-32 lg:pb-32 bg-background">
-      {/* Background elements */}
-      <GradientBackground />
-
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         <motion.div
           initial="hidden"
@@ -98,10 +93,7 @@ export default function CreatePage() {
           {/* Left Column - QR and Room Code */}
           <motion.div variants={fadeInUp} className="flex flex-col gap-8">
             <div className="relative aspect-square max-w-sm">
-              <AiWaveBackground />
-              <div className="relative rounded-3xl overflow-hidden border border-border/50 bg-white/40 dark:bg-white/5 backdrop-blur-md shadow-2xl p-8 sm:p-10">
-                <div className="absolute -inset-4 bg-gradient-to-r from-indigo/20 to-cyan/20 rounded-3xl blur-2xl opacity-60 -z-10" />
-                
+              <div className="relative rounded-2xl overflow-hidden border border-border bg-card shadow-sm p-8 sm:p-10">
                 <div className="flex flex-col items-center gap-8">
                   <div className="flex justify-center w-full">
                     <QrBlock value={url} size={240} />
@@ -128,7 +120,7 @@ export default function CreatePage() {
                 { icon: Video, label: "HD Video" },
                 { icon: Radio, label: "Broadcasting" }
               ].map(({ icon: Icon, label }) => (
-                <div key={label} className="flex items-center gap-2 p-3 rounded-lg border border-border/40 bg-white/30 dark:bg-white/5 backdrop-blur-sm">
+                <div key={label} className="flex items-center gap-2 p-3 rounded-lg border border-border bg-card">
                   <Icon className="size-4 text-indigo flex-shrink-0" />
                   <span className="text-xs font-medium text-foreground">{label}</span>
                 </div>
@@ -151,7 +143,7 @@ export default function CreatePage() {
             <div className="flex flex-col gap-4">
               <h1 className="text-5xl sm:text-6xl font-black tracking-tighter text-balance leading-[1.0]">
                 Share &{" "}
-                <span className="bg-gradient-to-r from-indigo to-cyan bg-clip-text text-transparent">
+                <span className="text-primary">
                   Connect
                 </span>
               </h1>
@@ -162,7 +154,7 @@ export default function CreatePage() {
 
             {/* Share Actions */}
             <div className="space-y-3">
-              <div className="flex items-center gap-3 p-4 rounded-2xl border border-border/40 bg-white/40 dark:bg-white/5 backdrop-blur-md hover:border-cyan/40 transition-all duration-300">
+              <div className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:border-primary/40 transition-all duration-200">
                 <div className="flex-1 min-w-0">
                   <div className="text-xs text-muted-foreground font-medium mb-1">Invite Link</div>
                   <div className="text-sm font-medium text-foreground truncate">{url}</div>
@@ -194,7 +186,7 @@ export default function CreatePage() {
               </button>
 
               {/* Privacy/Lobby Toggle settings */}
-              <div className="p-4 rounded-2xl border border-border/40 bg-white/40 dark:bg-white/5 backdrop-blur-md space-y-4">
+              <div className="p-4 rounded-xl border border-border bg-card space-y-4">
                 <div className="text-xs font-black uppercase tracking-widest text-muted-foreground border-b border-border/20 pb-2">Room Moderation Controls</div>
                 
                 <div className="flex items-center justify-between gap-4">
@@ -241,7 +233,7 @@ export default function CreatePage() {
               <button
                 onClick={handleCreateAndEnter}
                 disabled={isCreating}
-                className="w-full inline-flex items-center justify-center gap-2 h-14 rounded-2xl bg-indigo text-white font-bold text-lg hover:shadow-lg hover:scale-105 transition-all active:scale-95 disabled:opacity-50"
+                className="luum-button w-full inline-flex items-center justify-center gap-2 h-14 bg-indigo text-white font-bold text-lg disabled:opacity-50"
               >
                 {isCreating ? (
                   <>
@@ -262,9 +254,9 @@ export default function CreatePage() {
             </div>
 
             {/* User Status Card */}
-            <div className="p-5 rounded-2xl border border-border/40 bg-white/40 dark:bg-white/5 backdrop-blur-md">
+            <div className="p-5 rounded-xl border border-border bg-card">
               <div className="flex items-center gap-4">
-                <div className="size-12 rounded-full bg-gradient-to-br from-indigo to-cyan grid place-items-center text-white text-sm font-black flex-shrink-0">
+                <div className="size-12 rounded-full bg-primary grid place-items-center text-white text-sm font-black flex-shrink-0">
                   {user?.email?.slice(0, 2).toUpperCase() ?? "YOU"}
                 </div>
                 <div className="flex-1">

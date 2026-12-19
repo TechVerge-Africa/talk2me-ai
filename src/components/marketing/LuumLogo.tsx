@@ -52,6 +52,9 @@ export function LuumLogo({
       >
         LUUM
       </span>
+      <span className={`-ml-1 self-center font-sans text-[0.58rem] font-bold tracking-[0.12em] ${textColorClass}`}>
+        AI
+      </span>
     </span>
   );
 }

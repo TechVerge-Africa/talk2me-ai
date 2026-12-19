@@ -1,5 +1,37 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'LuumClash';
+  src: url('/fonts/luum-clash-regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'LuumClash';
+  src: url('/fonts/luum-clash-medium.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'LuumClash';
+  src: url('/fonts/luum-clash-semibold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'LuumClash';
+  src: url('/fonts/luum-clash-bold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 @source "../features";
 @source "../packages";
 @source "../services";
@@ -46,8 +78,8 @@
   --color-bridge-indigo: var(--indigo);
   --color-bridge-cyan: var(--cyan);
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-heading: 'Inter Tight', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'LuumClash', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: 'LuumClash', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -56,63 +88,119 @@
 }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.625rem;
 
-  --cream: #F8FAFC;
-  --charcoal: #0F172A;
-  --indigo: #2563EB;
-  --cyan: #0284C7;
+  --cream: #F7F7F4;
+  --charcoal: #17221E;
+  --indigo: #244B36;
+  --cyan: #4C8062;
 
-  --bridge-indigo: #2563EB;
-  --bridge-cyan: #0284C7;
+  --bridge-indigo: #244B36;
+  --bridge-cyan: #4C8062;
 
-  --background: #FAFAFA;
-  --foreground: #0F172A;
+  --background: #F7F7F4;
+  --foreground: #17221E;
   --card: #FFFFFF;
-  --card-foreground: #0F172A;
+  --card-foreground: #17221E;
   --popover: #FFFFFF;
-  --popover-foreground: #0F172A;
-  --primary: #2563EB;
+  --popover-foreground: #17221E;
+  --primary: #244B36;
   --primary-foreground: #FFFFFF;
-  --secondary: #F1F5F9;
-  --secondary-foreground: #0F172A;
-  --muted: #F1F5F9;
-  --muted-foreground: #64748B;
-  --accent: #2563EB;
+  --secondary: #EAF0EA;
+  --secondary-foreground: #26352C;
+  --muted: #EFF2ED;
+  --muted-foreground: #68716B;
+  --accent: #4C8062;
   --accent-foreground: #FFFFFF;
   --destructive: #DC2626;
   --destructive-foreground: #FFFFFF;
-  --border: #E2E8F0;
-  --input: #E2E8F0;
-  --ring: #2563EB;
+  --border: #E1E5DE;
+  --input: #D8DDD7;
+  --ring: #4C8062;
+
+  --color-indigo-50: #eef3ee;
+  --color-indigo-100: #dce8dd;
+  --color-indigo-200: #c5d7c8;
+  --color-indigo-300: #a7c2ad;
+  --color-indigo-400: #83a98e;
+  --color-indigo-500: #638d70;
+  --color-indigo-600: #244b36;
+  --color-indigo-700: #193d2b;
+  --color-indigo-800: #183225;
+  --color-indigo-900: #15291f;
+  --color-blue-500: #638d70;
+  --color-blue-600: #244b36;
+  --color-blue-700: #193d2b;
+  --color-cyan-400: #83a98e;
+  --color-cyan-500: #638d70;
+  --color-cyan-600: #426453;
+  --color-slate-50: #f7f7f4;
+  --color-slate-100: #eff2ed;
+  --color-slate-200: #e1e5de;
+  --color-slate-300: #d8ddd7;
+  --color-slate-400: #9ba69e;
+  --color-slate-500: #737c75;
+  --color-slate-600: #68716b;
+  --color-slate-700: #49564d;
+  --color-slate-800: #26352c;
+  --color-slate-900: #1c2b22;
+  --color-slate-950: #17221e;
 
   /* Meeting Room Responsive Variable default */
   --dock-h: 80px;
 }
 
 .dark {
-  --background: #0B0F17;
-  --foreground: #F8FAFC;
-  --card: #111827;
-  --card-foreground: #F8FAFC;
-  --popover: #111827;
-  --popover-foreground: #F8FAFC;
-  --primary: #3B82F6;
+  --background: #17221E;
+  --foreground: #F7F7F4;
+  --card: #202D25;
+  --card-foreground: #F7F7F4;
+  --popover: #202D25;
+  --popover-foreground: #F7F7F4;
+  --primary: #83A98E;
   --primary-foreground: #FFFFFF;
-  --secondary: #1E293B;
-  --secondary-foreground: #F8FAFC;
-  --muted: #1E293B;
-  --muted-foreground: #94A3B8;
-  --accent: #3B82F6;
-  --accent-foreground: #FFFFFF;
-  --border: #1E293B;
-  --input: #1E293B;
-  --ring: #3B82F6;
+  --secondary: #2A392F;
+  --secondary-foreground: #F7F7F4;
+  --muted: #2A392F;
+  --muted-foreground: #B5C0B7;
+  --accent: #83A98E;
+  --accent-foreground: #17221E;
+  --border: #39483E;
+  --input: #39483E;
+  --ring: #83A98E;
 
-  --indigo: #3B82F6;
-  --cyan: #38BDF8;
-  --bridge-indigo: #3B82F6;
-  --bridge-cyan: #38BDF8;
+  --indigo: #83A98E;
+  --cyan: #A7C2AD;
+  --bridge-indigo: #83A98E;
+  --bridge-cyan: #A7C2AD;
+
+  --color-indigo-50: #26382c;
+  --color-indigo-100: #314836;
+  --color-indigo-200: #44634a;
+  --color-indigo-300: #638d70;
+  --color-indigo-400: #83a98e;
+  --color-indigo-500: #a7c2ad;
+  --color-indigo-600: #83a98e;
+  --color-indigo-700: #a7c2ad;
+  --color-indigo-800: #c5d7c8;
+  --color-indigo-900: #dce8dd;
+  --color-blue-500: #a7c2ad;
+  --color-blue-600: #83a98e;
+  --color-blue-700: #638d70;
+  --color-cyan-400: #c5d7c8;
+  --color-cyan-500: #a7c2ad;
+  --color-cyan-600: #83a98e;
+  --color-slate-50: #f7f7f4;
+  --color-slate-100: #eff2ed;
+  --color-slate-200: #e5eae6;
+  --color-slate-300: #d5ded6;
+  --color-slate-400: #aab7ac;
+  --color-slate-500: #849589;
+  --color-slate-600: #718177;
+  --color-slate-700: #536457;
+  --color-slate-800: #39483e;
+  --color-slate-900: #202d25;
+  --color-slate-950: #17221e;
 }
 
 .solid-card {
@@ -130,6 +218,49 @@
 
 .glass-panel {
   @apply bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800;
+}
+
+.luum-button {
+  border: 1px solid #17221e;
+  border-radius: 9999px;
+  box-shadow: 3px 4px 0 0 #17221e;
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.luum-button:hover {
+  transform: translate(-1px, -2px);
+}
+
+.luum-button:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.luum-button:focus-visible {
+  outline: 2px solid #244b36;
+  outline-offset: 4px;
+}
+
+:is(button, a)[class~="bg-indigo-600"],
+:is(button, a)[class~="bg-indigo"],
+:is(button, a)[class~="bg-blue-600"] {
+  border: 1px solid #17221e;
+  border-radius: 9999px;
+  box-shadow: 3px 4px 0 0 #17221e;
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+:is(button, a)[class~="bg-indigo-600"]:hover,
+:is(button, a)[class~="bg-indigo"]:hover,
+:is(button, a)[class~="bg-blue-600"]:hover {
+  transform: translate(-1px, -2px);
+}
+
+:is(button, a)[class~="bg-indigo-600"]:active,
+:is(button, a)[class~="bg-indigo"]:active,
+:is(button, a)[class~="bg-blue-600"]:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
 }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -157,19 +288,11 @@
 }
 
 .chat-grid-bg {
-  background-color: #f8fafc;
-  background-image: 
-    linear-gradient(to right, rgba(15, 23, 42, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.07) 1px, transparent 1px);
-  background-size: 32px 32px;
+  background-color: #f7f7f4;
 }
 
 .dark .chat-grid-bg {
-  background-color: #0b0f17;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 32px 32px;
+  background-color: #17221e;
 }
 
 @layer base {
