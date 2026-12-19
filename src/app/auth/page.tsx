@@ -17,7 +17,6 @@ function GoogleIcon({ className }: { className?: string }) {
     </svg>
   );
 }
-import { AiWaveBackground } from "@/packages/ui/ai-effects";
 import { supabase } from '@/services/supabase/client';
 import { LuumLogo } from '@/components/marketing/LuumLogo';
 
@@ -187,10 +186,8 @@ export default function AuthPage() {
       onClick={(e) => {
         if (e.target === e.currentTarget) handleClose();
       }}
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 overflow-y-auto bg-[#F7F7F4] animate-in fade-in duration-200"
     >
-      <AiWaveBackground className="opacity-20 pointer-events-none" />
-
       {/* Centering wrapper - allows scrolling on short screens */}
       <div className="flex min-h-full flex-col items-center justify-center p-4 sm:p-6 py-8 sm:py-12">
       <div className="relative w-full max-w-xl">
@@ -199,7 +196,7 @@ export default function AuthPage() {
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="glass-card p-5 sm:p-8 md:p-10 rounded-3xl sm:rounded-[40px] shadow-2xl border-white/10 bg-card/95 backdrop-blur-2xl relative z-10"
+          className="solid-card p-5 sm:p-8 md:p-10 rounded-2xl shadow-xl border-[#DFE3DC] bg-white relative z-10"
         >
           {/* Close button returning home or previous page */}
           <button
@@ -221,10 +218,9 @@ export default function AuthPage() {
               className="text-center py-4 sm:py-6 space-y-5"
             >
               {/* Glowing Icon Badge */}
-              <div className="relative mx-auto size-20 sm:size-24 flex items-center justify-center rounded-3xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-emerald-400 p-0.5 shadow-2xl shadow-indigo-500/30">
-                <div className="size-full rounded-[22px] bg-card/90 backdrop-blur-xl flex items-center justify-center relative overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/10 to-emerald-500/10 animate-pulse" />
-                  <Mail className="size-10 sm:size-12 text-indigo-400 relative z-10" />
+              <div className="relative mx-auto size-20 sm:size-24 flex items-center justify-center rounded-2xl bg-[#EAF0EA] text-[#244B36]">
+                <div className="size-full flex items-center justify-center relative overflow-hidden">
+                  <Mail className="size-10 sm:size-12 relative z-10" />
                   <span className="absolute -top-1 -right-1 flex size-7 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg ring-4 ring-card">
                     <CheckCircle2 className="size-4" />
                   </span>
@@ -233,7 +229,7 @@ export default function AuthPage() {
 
               {/* Title & Email Notice */}
               <div className="space-y-2">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary border border-border text-primary text-xs font-semibold">
                   <Sparkles className="size-3.5" /> Account Created Successfully
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -242,15 +238,15 @@ export default function AuthPage() {
                 <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
                   We&apos;ve sent a confirmation email to:
                 </p>
-                <div className="inline-block max-w-full px-4 py-2 rounded-xl bg-foreground/5 border border-white/10 text-foreground font-mono text-xs sm:text-sm font-semibold truncate my-1">
+                <div className="inline-block max-w-full px-4 py-2 rounded-xl bg-muted border border-border text-foreground font-mono text-xs sm:text-sm font-semibold truncate my-1">
                   {email || 'your email address'}
                 </div>
               </div>
 
               {/* Checklist & Spam Box Reminder */}
-              <div className="p-4 rounded-2xl bg-foreground/5 border border-white/5 space-y-3 text-left max-w-md mx-auto text-xs sm:text-sm">
+              <div className="p-4 rounded-2xl bg-muted/50 border border-border space-y-3 text-left max-w-md mx-auto text-xs sm:text-sm">
                 <div className="flex items-start gap-3">
-                  <div className="p-1 rounded-lg bg-indigo-500/10 text-indigo-400 shrink-0 mt-0.5">
+                  <div className="p-1 rounded-lg bg-secondary text-primary shrink-0 mt-0.5">
                     <Inbox className="size-4" />
                   </div>
                   <div>
@@ -258,7 +254,7 @@ export default function AuthPage() {
                     <p className="text-muted-foreground text-xs">Verify your address to activate your account and start chatting with AI.</p>
                   </div>
                 </div>
-                <div className="h-px bg-white/5" />
+                <div className="h-px bg-border" />
                 <div className="flex items-start gap-3">
                   <div className="p-1 rounded-lg bg-amber-500/10 text-amber-400 shrink-0 mt-0.5">
                     <ShieldCheck className="size-4" />
@@ -277,7 +273,7 @@ export default function AuthPage() {
                     initial={{ opacity: 0, y: -5 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className="px-4 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold"
+                    className="px-4 py-2 rounded-xl bg-secondary border border-border text-primary text-xs font-semibold"
                   >
                     ✓ Fresh confirmation email dispatched! Please check again.
                   </motion.div>
@@ -311,7 +307,7 @@ export default function AuthPage() {
                   type="button"
                   onClick={handleResendEmail}
                   disabled={resending}
-                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-foreground/5 hover:bg-foreground/10 border border-white/10 text-muted-foreground hover:text-foreground font-semibold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full sm:w-auto px-5 py-3 rounded-full bg-white hover:bg-muted border border-border text-muted-foreground hover:text-foreground font-semibold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {resending ? (
                     <Loader2 className="size-4 animate-spin" />
@@ -327,7 +323,7 @@ export default function AuthPage() {
               {/* Header */}
               <div className="text-center mb-5 sm:mb-8 pt-1 sm:pt-0">
                 <Link href="/" aria-label="LUUM Home" className="inline-flex justify-center mb-3 sm:mb-4">
-                  <LuumLogo size="lg" theme="auto" priority />
+                  <LuumLogo size="lg" theme="light" priority />
                 </Link>
                 <h1 className="text-xl sm:text-3xl md:text-4xl font-bold tracking-tight mb-1.5 sm:mb-2">
                   {isForgotPassword ? "Reset Password" : isSignUp ? "Create Account" : "Sign In"}
@@ -337,25 +333,25 @@ export default function AuthPage() {
                 </p>
 
                 {/* Mode Switcher Tabs */}
-                <div className="flex items-center justify-between gap-1 mt-4 sm:mt-6 p-1 rounded-2xl bg-foreground/5 w-full max-w-xs sm:max-w-sm mx-auto border border-white/5">
+                <div className="flex items-center justify-between gap-1 mt-4 sm:mt-6 p-1 rounded-full bg-muted w-full max-w-xs sm:max-w-sm mx-auto border border-border">
                   <button
                     type="button"
                     onClick={() => { setIsSignUp(false); setIsForgotPassword(false); setError(null); setResetSuccess(false); setSignUpSuccess(false); }}
-                    className={`flex-1 py-2 px-1 text-[11px] sm:text-xs font-bold rounded-xl text-center truncate transition-all ${!isSignUp && !isForgotPassword ? 'bg-background shadow-md text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                    className={`flex-1 py-2 px-1 text-[11px] sm:text-xs font-semibold rounded-full text-center truncate transition-all ${!isSignUp && !isForgotPassword ? 'bg-white shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                   >
                     Sign In
                   </button>
                   <button
                     type="button"
                     onClick={() => { setIsSignUp(true); setIsForgotPassword(false); setError(null); setResetSuccess(false); setSignUpSuccess(false); }}
-                    className={`flex-1 py-2 px-1 text-[11px] sm:text-xs font-bold rounded-xl text-center truncate transition-all ${isSignUp && !isForgotPassword ? 'bg-background shadow-md text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                    className={`flex-1 py-2 px-1 text-[11px] sm:text-xs font-semibold rounded-full text-center truncate transition-all ${isSignUp && !isForgotPassword ? 'bg-white shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                   >
                     Sign Up
                   </button>
                   <button
                     type="button"
                     onClick={() => { setIsForgotPassword(true); setIsSignUp(false); setError(null); setResetSuccess(false); setSignUpSuccess(false); }}
-                    className={`flex-1 py-2 px-1 text-[11px] sm:text-xs font-bold rounded-xl text-center truncate transition-all ${isForgotPassword ? 'bg-background shadow-md text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                    className={`flex-1 py-2 px-1 text-[11px] sm:text-xs font-semibold rounded-full text-center truncate transition-all ${isForgotPassword ? 'bg-white shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                   >
                     Forgot
                   </button>
@@ -369,7 +365,7 @@ export default function AuthPage() {
                     type="button"
                     onClick={handleGoogleSignIn}
                     disabled={googleLoading || loading}
-                    className="group w-full h-12 sm:h-14 rounded-2xl flex items-center justify-center gap-3 bg-foreground/5 hover:bg-foreground/10 border border-white/10 hover:border-white/20 transition-all duration-200 font-semibold text-xs sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="group w-full h-12 sm:h-14 rounded-full flex items-center justify-center gap-3 bg-white hover:bg-muted border border-border transition-all duration-200 font-semibold text-xs sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {googleLoading ? (
                       <Loader2 className="size-5 animate-spin" />

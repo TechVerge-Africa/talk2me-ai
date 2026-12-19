@@ -4,8 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, ArrowRight, Loader2, Eye, EyeOff, CheckCircle2, X } from 'lucide-react';
-import { AiWaveBackground } from "@/packages/ui/ai-effects";
+import { Lock, ArrowRight, Loader2, KeyRound, Eye, EyeOff, CheckCircle2, X } from 'lucide-react';
 import { supabase } from '@/services/supabase/client';
 import { LuumLogo } from '@/components/marketing/LuumLogo';
 
@@ -69,17 +68,11 @@ export default function ResetPasswordPage() {
 
   return (
     <main className="min-h-screen relative flex flex-col items-center justify-start sm:justify-center p-3 sm:p-6 overflow-y-auto bg-background py-6 sm:py-10">
-      <AiWaveBackground className="opacity-30" />
-      
-      <div className="relative w-full max-w-xl my-auto overflow-hidden rounded-3xl sm:rounded-[48px]">
-        {/* Ambient Glow - safely clipped inside container */}
-        <div className="absolute -top-20 -right-20 size-[350px] sm:size-[400px] bg-bridge-cyan/10 blur-[100px] sm:blur-[120px] rounded-full pointer-events-none" />
-        <div className="absolute -bottom-20 -left-20 size-[350px] sm:size-[400px] bg-bridge-indigo/10 blur-[100px] sm:blur-[120px] rounded-full pointer-events-none" />
-
+      <div className="relative w-full max-w-xl my-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="glass-card p-5 sm:p-10 md:p-14 rounded-3xl sm:rounded-[48px] shadow-2xl border-white/10 bg-card/40 backdrop-blur-2xl relative z-10"
+          className="solid-card p-5 sm:p-10 md:p-14 rounded-2xl shadow-xl border-[#DFE3DC] bg-white relative z-10"
         >
           {/* Close button returning home or previous page */}
           <button
@@ -95,7 +88,7 @@ export default function ResetPasswordPage() {
           {/* Header */}
           <div className="text-center mb-5 sm:mb-8 pt-1 sm:pt-0 font-sans">
             <Link href="/" aria-label="LUUM Home" className="inline-flex justify-center mb-4">
-              <LuumLogo size="lg" theme="auto" priority />
+              <LuumLogo size="lg" theme="light" priority />
             </Link>
             <h1 className="font-heading text-xl sm:text-3xl font-bold tracking-tight mb-1.5 sm:mb-2">
               Set New Password

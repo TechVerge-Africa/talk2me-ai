@@ -13,7 +13,7 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('dark');
+  const [theme, setThemeState] = useState<Theme>('light');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -21,10 +21,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       const savedTheme = localStorage.getItem('t2_theme') as Theme;
       if (savedTheme === 'light' || savedTheme === 'dark') {
         setThemeState(savedTheme);
-      } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
-        setThemeState('light');
       } else {
-        setThemeState('dark');
+        setThemeState('light');
       }
     } catch {}
     setMounted(true);

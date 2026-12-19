@@ -6,7 +6,6 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { QrCode, ArrowRight, X } from "lucide-react";
 import { QrScanner } from "@/packages/ui/qr-scanner";
-import { AiWaveBackground } from "@/packages/ui/ai-effects";
 import { useAuth } from "@/features/auth/use-auth";
 import { LuumLogo } from "@/components/marketing/LuumLogo";
 
@@ -68,10 +67,8 @@ export default function JoinPage() {
       onClick={(e) => {
         if (e.target === e.currentTarget) handleClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-black/75 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-[#F7F7F4] animate-in fade-in duration-200"
     >
-      <AiWaveBackground className="opacity-20 pointer-events-none" />
-      
       {showScanner && <QrScanner onScan={handleScan} onClose={() => setShowScanner(false)} />}
 
       <div className="relative w-full max-w-lg my-auto">
@@ -79,7 +76,7 @@ export default function JoinPage() {
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="glass-card p-6 sm:p-12 rounded-3xl sm:rounded-[40px] shadow-2xl border-white/10 bg-card/95 backdrop-blur-2xl relative"
+          className="solid-card p-6 sm:p-12 rounded-2xl shadow-xl border-[#DFE3DC] bg-white relative"
         >
           {/* Close button returning home or previous page */}
           <button
@@ -95,7 +92,7 @@ export default function JoinPage() {
           {/* Header with LUUM Logo */}
           <div className="text-center mb-8">
             <Link href="/" aria-label="LUUM Home" className="inline-flex justify-center mb-4">
-              <LuumLogo size="lg" theme="auto" priority />
+              <LuumLogo size="lg" theme="light" priority />
             </Link>
             <h1 className="text-2xl sm:text-4xl font-bold tracking-tight mb-2">
               Join a Room
@@ -112,7 +109,7 @@ export default function JoinPage() {
             }}
             className="space-y-4"
           >
-            <div className="bg-foreground/5 ring-1 ring-white/10 rounded-2xl p-2 focus-within:ring-cyan transition-all">
+            <div className="bg-muted/50 ring-1 ring-border rounded-xl p-2 focus-within:ring-primary transition-all">
               <input
                 autoFocus
                 type="text"
@@ -127,7 +124,7 @@ export default function JoinPage() {
             <button
               type="submit"
               disabled={!valid}
-              className="w-full inline-flex items-center justify-center gap-2 h-14 rounded-2xl bg-indigo text-white font-bold text-base shadow-lg hover:shadow-indigo/20 hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-40"
+              className="luum-button w-full inline-flex items-center justify-center gap-2 h-14 bg-indigo text-white font-bold text-base disabled:opacity-40"
             >
               Join Room <ArrowRight className="size-5" />
             </button>
@@ -135,20 +132,20 @@ export default function JoinPage() {
             <button
               type="button"
               onClick={() => setShowScanner(true)}
-              className="w-full inline-flex items-center justify-center gap-2 h-12 rounded-2xl bg-foreground/5 border border-white/10 font-semibold text-sm hover:bg-foreground/10 transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 h-12 rounded-full bg-white border border-border font-semibold text-sm hover:bg-muted transition-colors"
             >
               <QrCode className="size-4" /> Scan QR Code
             </button>
           </form>
 
-          <div className="mt-8 pt-6 border-t border-white/10">
+          <div className="mt-8 pt-6 border-t border-border">
             <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-3 opacity-60">Recent Rooms</div>
             <div className="space-y-2">
               {["S-201-K4M", "S-883-XQA"].map((c) => (
                 <button
                   key={c}
                   onClick={() => router.push(`/room/${c}`)}
-                  className="w-full flex items-center justify-between p-3.5 rounded-xl bg-foreground/5 border border-white/5 hover:bg-foreground/10 transition-all text-left group"
+                  className="w-full flex items-center justify-between p-3.5 rounded-xl bg-muted/50 border border-border hover:bg-muted transition-all text-left group"
                 >
                   <div>
                     <div className="font-semibold tracking-wider text-sm">{c}</div>
@@ -161,9 +158,6 @@ export default function JoinPage() {
           </div>
         </motion.div>
 
-        {/* Ambient Glow */}
-        <div className="absolute -top-20 -right-20 size-[350px] bg-cyan/5 blur-[100px] rounded-full pointer-events-none" />
-        <div className="absolute -bottom-20 -left-20 size-[350px] bg-indigo/5 blur-[100px] rounded-full pointer-events-none" />
       </div>
     </div>
   );
